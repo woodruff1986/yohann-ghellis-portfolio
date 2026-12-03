@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Yohann Ghellis, scénariste et narrative/game designer. Fiction TV, courts métrages et jeux vidéo. Portfolio bilingue FR/EN.">
+<meta name="theme-color" content="#0b0b0b">
+<meta property="og:title" content="Yohann Ghellis, Portfolio">
+<meta property="og:description" content="Scénariste et narrative/game designer.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<title>Yohann Ghellis Portfolio — Option B · Générique</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=Figtree:wght@400;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css">
+<style>
+/* Piste B — Générique : typographie cinétique pilotée par le scroll, plaques de couleur, crédits défilants */
+:root{
+  color-scheme:dark;
+  --bg:#0b0b0b;
+  --panel:#151515;
+  --fg:#f4f1ea;
+  --muted:#a7a39b;
+  --line:#2a2a2a;
+  --c1:#ff5a36;
+  --c2:#ffd23f;
+  --c3:#3ddc97;
+  --c4:#4da3ff;
+  --c5:#c77dff;
+  --c6:#ff8fb1;
+  --ink:#0b0b0b;
+  --font-display:'Unbounded','Arial Black',system-ui,sans-serif;
+  --font-body:'Figtree','Segoe UI',system-ui,sans-serif;
+  --font-mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:1.0625rem;line-height:1.6;padding-inline:1rem;padding-block:0;overflow-x:hidden}
+a{color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--c2);outline-offset:3px;border-radius:6px}
+.wrap{max-width:74rem;margin-inline:auto}
+html[data-lang="en"] .fr{display:none}
+html:not([data-lang="en"]) .en{display:none}
+html.js-ready [data-reveal]{opacity:0}
+html:not(.js-ready) [data-reveal]{opacity:1}
+
+/* intro mire */
+#intro{position:fixed;inset:0;z-index:100;display:flex;pointer-events:none}
+#intro .bar{flex:1;background:var(--c1)}
+#intro .bar:nth-child(1){background:var(--c1)}
+#intro .bar:nth-child(2){background:var(--c2)}
+#intro .bar:nth-child(3){background:var(--c3)}
+#intro .bar:nth-child(4){background:var(--c4)}
+#intro .bar:nth-child(5){background:var(--c5)}
+#intro .bar:nth-child(6){background:var(--c6)}
+#intro[hidden]{display:none}
+.intro-skip{position:fixed;z-index:101;bottom:1rem;right:1rem;font:500 .75rem var(--font-mono);color:var(--fg);background:transparent;border:1px solid var(--muted);border-radius:999px;padding:.4rem .9rem;cursor:pointer}
+
+/* custom cursor */
+#cursor{position:fixed;top:0;left:0;width:8px;height:8px;border-radius:50%;background:var(--fg);pointer-events:none;z-index:90;mix-blend-mode:difference;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font:700 .7rem var(--font-mono);color:var(--ink);text-transform:uppercase;transition:width .2s,height .2s,background .2s}
+#cursor.hide{opacity:0}
+@media (hover:none),(pointer:coarse){#cursor{display:none}}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:-1rem;padding-inline:1rem}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.5rem}
+.brand{font-family:var(--font-display);font-weight:700;font-size:.9rem;text-decoration:none;display:flex;align-items:center;gap:.6rem;white-space:nowrap}
+.brand i{width:.9rem;height:.9rem;border-radius:50%;background:var(--c2);display:inline-block}
+.lang{display:inline-flex;border:2px solid var(--fg);border-radius:999px;overflow:hidden}
+.lang button{font:500 .78rem var(--font-mono);background:transparent;color:var(--fg);border:0;padding:.35rem .8rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--fg);color:var(--ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,19rem);gap:2rem 3rem;align-items:center;padding-block:clamp(2.5rem,6vw,5rem) clamp(2.5rem,5vw,4rem)}
+.kicker{font:500 .8rem var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--c2);margin:0 0 1.25rem}
+h1{font-family:var(--font-display);font-weight:900;font-size:clamp(2.1rem,9.6vw,6.6rem);line-height:1.02;letter-spacing:-.03em;margin:0;text-transform:uppercase}
+h1 .w{display:block;white-space:nowrap;overflow:hidden}
+h1 .ch{display:inline-block;transform-origin:50% 100%;cursor:default}
+h1 .ch.b{animation:bounce .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bounce{0%{transform:translateY(0)}35%{transform:translateY(-.22em) rotate(-4deg)}70%{transform:translateY(.03em)}100%{transform:translateY(0)}}
+.lede{font-size:clamp(1.1rem,2.3vw,1.35rem);max-width:36rem;margin:1.75rem 0 0;color:var(--muted);text-wrap:pretty}
+.roles{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.roles span{font:700 .85rem var(--font-body);padding:.4rem .9rem;border-radius:999px;color:var(--ink)}
+.roles span:nth-child(1){background:var(--c1)}.roles span:nth-child(2){background:var(--c2)}.roles span:nth-child(3){background:var(--c3)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;font:700 .95rem var(--font-body);text-decoration:none;padding:.8rem 1.3rem;border-radius:999px;border:2px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer;transition:transform .2s}
+.btn:hover,.btn:focus-visible{transform:translateY(-3px) rotate(-1deg)}
+.btn.solid{background:var(--c2);border-color:var(--c2);color:var(--ink)}
+
+/* badge */
+.lanyard{display:flex;justify-content:center;min-width:0;padding-top:0}
+.swing{transform-origin:50% 0;animation:swing 5s ease-in-out infinite;display:flex;flex-direction:column;align-items:center;width:100%;max-width:15rem;touch-action:none}
+@keyframes swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.strap{width:1.1rem;height:3.5rem;background:var(--c1);border-radius:0 0 3px 3px;position:relative}
+.strap::after{content:"";position:absolute;left:50%;bottom:-.55rem;width:1.6rem;height:.9rem;background:#888;border-radius:3px;transform:translateX(-50%)}
+.badge{margin-top:.5rem;width:100%;background:var(--fg);color:var(--ink);border-radius:1.25rem;padding:1.5rem 1.25rem 1.25rem;text-align:center;box-shadow:0 18px 0 -8px rgba(255,255,255,.08);cursor:grab}
+.badge:active{cursor:grabbing}
+.slot{width:3.2rem;height:.5rem;background:var(--bg);border-radius:999px;margin:0 auto 1.2rem}
+.avatar{width:7.5rem;height:7.5rem;border-radius:50%;background:var(--c2);margin:0 auto 1rem;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:2.4rem;border:3px solid var(--ink);position:relative;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar b{position:relative;z-index:1}
+.badge h2{font-family:var(--font-display);font-weight:900;font-size:1.15rem;line-height:1.15;margin:0;text-transform:uppercase}
+.badge p{font:500 .75rem var(--font-mono);margin:.6rem 0 0;color:#444;line-height:1.5}
+.badge .bar{display:flex;justify-content:center;gap:.35rem;margin-top:1rem}
+.badge .bar i{width:.8rem;height:.8rem;border-radius:50%}
+.badge .bar i:nth-child(1){background:var(--c1)}.badge .bar i:nth-child(2){background:var(--c2)}.badge .bar i:nth-child(3){background:var(--c3)}.badge .bar i:nth-child(4){background:var(--c4)}.badge .bar i:nth-child(5){background:var(--c5)}
+
+/* marquee */
+.marquee-wrap{border-block:2px solid var(--fg);overflow:hidden;margin-block:1.5rem;background:var(--bg)}
+.marquee{display:flex;white-space:nowrap;will-change:transform;padding-block:.6rem}
+.marquee span{font-family:var(--font-display);font-weight:900;font-size:clamp(1.8rem,8vw,4.5rem);text-transform:uppercase;color:var(--bg);--o:var(--fg);--w:.03em;text-shadow:calc(var(--w)*-1) 0 var(--o),var(--w) 0 var(--o),0 calc(var(--w)*-1) var(--o),0 var(--w) var(--o),calc(var(--w)*-.75) calc(var(--w)*-.75) var(--o),calc(var(--w)*.75) calc(var(--w)*-.75) var(--o),calc(var(--w)*-.75) calc(var(--w)*.75) var(--o),calc(var(--w)*.75) calc(var(--w)*.75) var(--o);padding-inline:1rem}
+
+/* outlined index / plates */
+.index{border-block:2px solid var(--fg);margin-block:1rem 0}
+.index a{--o:var(--fg);--w:.028em;display:flex;align-items:baseline;gap:1rem;text-decoration:none;padding-block:.35rem;border-bottom:1px solid var(--line);color:var(--bg);text-shadow:calc(var(--w)*-1) 0 var(--o),var(--w) 0 var(--o),0 calc(var(--w)*-1) var(--o),0 var(--w) var(--o),calc(var(--w)*-.75) calc(var(--w)*-.75) var(--o),calc(var(--w)*.75) calc(var(--w)*-.75) var(--o),calc(var(--w)*-.75) calc(var(--w)*.75) var(--o),calc(var(--w)*.75) calc(var(--w)*.75) var(--o);font-family:var(--font-display);font-weight:900;font-size:clamp(1.7rem,7.2vw,4.4rem);line-height:1.1;text-transform:uppercase;transition:color .25s,padding-left .25s;min-width:0;position:relative;isolation:isolate;overflow:hidden}
+.index a:last-child{border-bottom:0}
+.index a small{font:500 .8rem var(--font-mono);text-shadow:none;color:var(--muted);letter-spacing:.1em;display:inline-block;transition:transform .4s cubic-bezier(.2,.9,.3,1)}
+.index a .plate{position:absolute;inset:0;z-index:-1;transform:scaleY(0);transform-origin:bottom;transition:transform .4s cubic-bezier(.2,.9,.3,1)}
+.index a:nth-child(1) .plate{background:var(--c1)}.index a:nth-child(2) .plate{background:var(--c2)}.index a:nth-child(3) .plate{background:var(--c3)}.index a:nth-child(4) .plate{background:var(--c4)}.index a:nth-child(5) .plate{background:var(--c5)}.index a:nth-child(6) .plate{background:var(--c6)}
+.index a:hover,.index a:focus-visible{color:var(--ink);padding-left:1rem}
+.index a:hover .plate,.index a:focus-visible .plate{transform:scaleY(1)}
+.index a:hover small,.index a:focus-visible small{transform:rotate(90deg);color:var(--ink)}
+
+/* sections */
+section{padding-block:clamp(3rem,7vw,5.5rem) 0}
+.sh{display:flex;align-items:baseline;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+.sh .n{font:500 .85rem var(--font-mono);color:var(--c2);letter-spacing:.12em;min-width:2ch;display:inline-block}
+.sh h2{font-family:var(--font-display);font-weight:900;font-size:clamp(1.6rem,5vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:0;text-transform:uppercase;text-wrap:balance}
+.sh h2 .word{display:inline-block;overflow:hidden;vertical-align:top}
+.note{color:var(--muted);margin:-1rem 0 1.75rem;max-width:40rem}
+
+/* experience */
+.xp{list-style:none;margin:0;padding:0;border-top:2px solid var(--fg)}
+.xp li{display:grid;grid-template-columns:8rem minmax(0,1fr) auto;gap:.3rem 1.5rem;padding-block:1.25rem;border-bottom:1px solid var(--line);align-items:center}
+.xp .y{font:500 .85rem var(--font-mono);color:var(--ink);padding:.3rem .7rem;border-radius:999px;justify-self:start}
+.xp li:nth-child(6n+1) .y{background:var(--c1)}.xp li:nth-child(6n+2) .y{background:var(--c2)}.xp li:nth-child(6n+3) .y{background:var(--c3)}.xp li:nth-child(6n+4) .y{background:var(--c4)}.xp li:nth-child(6n+5) .y{background:var(--c5)}.xp li:nth-child(6n) .y{background:var(--c6)}
+.xh{font:500 .85rem var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--c2);margin:2.5rem 0 1rem}
+.xh:first-of-type{margin-top:0}
+.xp strong{font-family:var(--font-display);font-weight:700;font-size:1.1rem;display:block;line-height:1.35}
+.xp .t{min-width:0}
+.xp .t span{color:var(--muted)}
+.xp .t strong span{color:inherit}
+.xp .t a{text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--line)}
+.xp .t a:hover{text-decoration-color:var(--c2);color:var(--c2)}
+.xp .p{font:400 .8rem var(--font-mono);color:var(--muted);text-align:right}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+.filters button{font:700 .9rem var(--font-body);background:transparent;color:var(--fg);border:2px solid var(--fg);border-radius:999px;padding:.45rem 1rem;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--ink)}
+
+/* project columns: pinned horizontal rail on desktop, stacked on mobile */
+.rail-wrap{position:relative}
+.rail-view{overflow:hidden}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
+.col{display:flex;flex-direction:column;gap:.9rem;padding:1.25rem;border-radius:1.25rem;color:var(--ink);text-decoration:none;min-width:0;min-height:22rem;transition:transform .25s}
+.col:hover,.col:focus-visible{transform:translateY(-6px) rotate(-.6deg)}
+.col[hidden]{display:none}
+.col:nth-child(1){background:var(--c1)}.col:nth-child(2){background:var(--c2)}.col:nth-child(3){background:var(--c3)}.col:nth-child(4){background:var(--c4)}.col:nth-child(5){background:var(--c5)}.col:nth-child(6){background:var(--c6)}
+.col .num{font-family:var(--font-display);font-weight:900;font-size:3.6rem;line-height:.9;letter-spacing:-.04em}
+.col .fmt{font:500 .75rem var(--font-mono);letter-spacing:.06em;text-transform:uppercase}
+.col h3{font-family:var(--font-display);font-weight:900;font-size:1.35rem;line-height:1.15;margin:0;text-transform:uppercase;text-wrap:balance}
+.col p{margin:0;font-size:.98rem;line-height:1.5;flex:1}
+.col .go{font-weight:700;font-size:.9rem;border-top:2px solid var(--ink);padding-top:.7rem}
+@media (min-width:1024px){
+  html.js-ready .rail-wrap.pin-ready .cols{display:flex;flex-wrap:nowrap;gap:1.5rem;width:max-content}
+  html.js-ready .rail-wrap.pin-ready .col{width:22rem;flex:0 0 auto;min-height:26rem}
+}
+
+/* awards */
+.aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
+.aw div{background:var(--panel);border-radius:1.25rem;padding:1.4rem;border-top:.5rem solid var(--c2)}
+.aw div:nth-child(5n+2){border-top-color:var(--c3)}.aw div:nth-child(5n+3){border-top-color:var(--c4)}.aw div:nth-child(5n+4){border-top-color:var(--c5)}.aw div:nth-child(5n){border-top-color:var(--c6)}
+.aw .s{font:500 .75rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.aw h3{font-family:var(--font-display);font-weight:700;font-size:1.05rem;line-height:1.3;margin:.5rem 0 .6rem}
+.aw p{margin:0;color:var(--muted);font-size:.95rem}
+
+/* skills */
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:0;padding:0;list-style:none}
+.chips li{font-family:var(--font-display);font-weight:700;font-size:clamp(.95rem,3.2vw,1.3rem);padding:.6rem 1.2rem;border-radius:999px;color:var(--ink)}
+.chips li:nth-child(1){background:var(--c1)}.chips li:nth-child(2){background:var(--c2)}.chips li:nth-child(3){background:var(--c3)}.chips li:nth-child(4){background:var(--c4)}.chips li:nth-child(5){background:var(--c5)}.chips li:nth-child(6){background:var(--c6)}
+.chips.trust li{font:700 .95rem var(--font-body);background:transparent;color:var(--fg);border:2px solid var(--fg);padding:.45rem 1rem}
+
+/* accordion */
+.acc{border-top:2px solid var(--fg)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:1.25rem;font-family:var(--font-display);font-weight:700;font-size:clamp(1.05rem,3.4vw,1.5rem);text-transform:uppercase}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 1.6rem var(--font-mono);color:var(--c2);transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details ul{margin:0 0 1.5rem;padding:0;list-style:none;display:grid;gap:.6rem}
+details li{padding-left:1.5rem;position:relative;color:var(--fg)}
+details li::before{content:"";position:absolute;left:0;top:.55em;width:.7rem;height:.7rem;border-radius:50%;background:var(--c3)}
+
+/* contact */
+.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem}
+.box{padding:1.5rem;border-radius:1.25rem;color:var(--ink);min-width:0}
+.box:nth-child(1){background:var(--c4)}.box:nth-child(2){background:var(--c3)}.box:nth-child(3){background:var(--c6)}
+.box h3{font:500 .8rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin:0 0 .8rem}
+.val{font-family:var(--font-display);font-weight:700;font-size:1.05rem;line-height:1.35;overflow-wrap:anywhere;margin:0 0 1rem;user-select:all}
+.sub{margin:-.6rem 0 1rem;font-size:.95rem;overflow-wrap:anywhere}
+.copy{font:700 .85rem var(--font-body);background:var(--ink);color:var(--fg);border:0;border-radius:999px;padding:.5rem 1rem;cursor:pointer}
+.copy:hover{transform:translateY(-2px)}
+.links{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-block:1.5rem 2.5rem;font:500 .85rem var(--font-mono);color:var(--muted)}
+
+/* exit transition */
+#exit-bars{position:fixed;inset:0;z-index:99;display:flex;pointer-events:none;visibility:hidden}
+#exit-bars .bar{flex:1;transform:scaleY(0);transform-origin:top}
+#exit-bars .bar:nth-child(1){background:var(--c6)}
+#exit-bars .bar:nth-child(2){background:var(--c5)}
+#exit-bars .bar:nth-child(3){background:var(--c4)}
+#exit-bars .bar:nth-child(4){background:var(--c3)}
+#exit-bars .bar:nth-child(5){background:var(--c2)}
+#exit-bars .bar:nth-child(6){background:var(--c1)}
+
+/* option switcher */
+.optnav{position:fixed;left:1rem;bottom:1rem;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.5rem .9rem;font:500 .75rem var(--font-mono);display:flex;align-items:center;gap:.6rem;color:var(--muted)}
+.optnav a{padding:.15rem .5rem;border-radius:999px;text-decoration:none;color:var(--muted)}
+.optnav a[aria-current="true"]{background:var(--fg);color:var(--ink)}
+.optnav a:hover{color:var(--fg)}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .lanyard{order:-1}
+  .swing{max-width:12rem}
+  .strap{height:2rem}
+  .avatar{width:5.5rem;height:5.5rem;font-size:1.8rem}
+  .xp li{grid-template-columns:minmax(0,1fr);gap:.5rem}
+  .xp .p{text-align:left}
+  .col{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .swing,h1 .ch.b{animation:none}
+  .btn,.col,.index a,.index a .plate,.index a small{transition:none}
+  #intro,#exit-bars{display:none !important}
+}
+</style>
+</head>
+<body>
+
+<div id="intro" aria-hidden="true" hidden>
+  <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+</div>
+<button type="button" class="intro-skip" id="intro-skip" hidden><span class="fr">Passer l’intro</span><span class="en">Skip intro</span></button>
+<div id="exit-bars" aria-hidden="true">
+  <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+</div>
+<div id="cursor" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>Yohann Ghellis</a>
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" id="b-fr" aria-pressed="true">FR</button>
+      <button type="button" id="b-en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="hero">
+    <div>
+      <p class="kicker"><span class="fr">Portfolio 2026</span><span class="en">Portfolio 2026</span></p>
+      <h1 id="name" aria-label="Yohann Ghellis"><span class="w">Yohann</span><span class="w">Ghellis</span></h1>
+      <p class="lede">
+        <span class="fr">Scénariste et narrative/game designer. Fiction TV, courts métrages et jeux vidéo, du pitch à la bible de série.</span>
+        <span class="en">Screenwriter and narrative/game designer. TV fiction, short films and video games, from pitch to series bible.</span>
+      </p>
+      <div class="roles"><span><span class="fr">Scénariste</span><span class="en">Screenwriter</span></span><span>Narrative Designer</span><span>Game Designer</span></div>
+      <div class="actions">
+        <a class="btn solid" href="#contact"><span class="fr">Me contacter</span><span class="en">Get in touch</span></a>
+        <a class="btn" href="#projets"><span class="fr">Voir les projets</span><span class="en">See projects</span></a>
+      </div>
+    </div>
+    <div class="lanyard" aria-hidden="true">
+      <div class="swing" id="swing">
+        <div class="strap"></div>
+        <div class="badge" id="badge">
+          <div class="slot"></div>
+          <div class="avatar"><img src="../assets/cv_img_14.jpeg" alt="" width="120" height="120"></div>
+          <h2>Yohann<br>Ghellis</h2>
+          <p>Écriture · Narrative · Game<br>FR · EN (B2)</p>
+          <div class="bar"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee" id="marquee">
+      <span class="fr">SCÉNARISTE · NARRATIVE DESIGNER · GAME DESIGNER · TF1 · FRANCE 2 · DUNE: SPICE WARS · MXGP 2024 · SCÉNARISTE · NARRATIVE DESIGNER · GAME DESIGNER · TF1 · FRANCE 2 · DUNE: SPICE WARS · MXGP 2024 · </span>
+      <span class="en" style="display:none">SCREENWRITER · NARRATIVE DESIGNER · GAME DESIGNER · TF1 · FRANCE 2 · DUNE: SPICE WARS · MXGP 2024 · SCREENWRITER · NARRATIVE DESIGNER · GAME DESIGNER · TF1 · FRANCE 2 · DUNE: SPICE WARS · MXGP 2024 · </span>
+    </div>
+  </div>
+
+  <nav class="index" aria-label="Sommaire">
+    <a href="#experiences"><span class="plate"></span><small>01</small><span class="fr">Expériences</span><span class="en">Experience</span></a>
+    <a href="#projets"><span class="plate"></span><small>02</small><span class="fr">Projets</span><span class="en">Projects</span></a>
+    <a href="#awards"><span class="plate"></span><small>03</small>Awards</a>
+    <a href="#parcours"><span class="plate"></span><small>04</small><span class="fr">Parcours</span><span class="en">Background</span></a>
+    <a href="#confiance"><span class="plate"></span><small>05</small><span class="fr">Références</span><span class="en">Credits</span></a>
+    <a href="#contact"><span class="plate"></span><small>06</small>Contact</a>
+  </nav>
+
+  <section id="experiences">
+    <div class="sh"><span class="n">01</span><h2><span class="fr">Expériences</span><span class="en">Experience</span></h2></div>
+    <h3 class="xh"><span class="fr">Scénariste</span><span class="en">Screenwriter</span></h3>
+    <ul class="xp">
+      <li><span class="y">2026</span><div class="t"><strong>Historical thriller</strong><span>Glaam Film</span></div><span class="p"><span class="fr">En développement</span><span class="en">In development</span></span></li>
+      <li><span class="y">2024</span><div class="t"><strong><span class="fr">Téléfilm « Meurtres à… »</span><span class="en">TV movie “Meurtres à…”</span></strong><span>Eva Production</span></div><span class="p"><span class="fr">Téléfilm</span><span class="en">TV movie</span></span></li>
+      <li><span class="y">2023</span><div class="t"><strong><span class="fr">AKI, pilote Shortcom</span><span class="en">AKI, Shortcom pilot</span></strong><span><span class="fr">GS Stories Production · Finaliste au concours Imagine TF1 · Diffusion sur TF1+</span><span class="en">GS Stories Production · Finalist, Imagine TF1 competition · Broadcast on TF1+</span></span></div><span class="p"><span class="fr">Finaliste</span><span class="en">Finalist</span></span></li>
+      <li><span class="y">2022</span><div class="t"><strong><span class="fr">Élisabeth, le premier résistant était une femme</span><span class="en">Élisabeth, the first Resistance fighter was a woman</span></strong><span><span class="fr">Sélection en compétition des moyens métrages (animation) du Festival du film de Brive</span><span class="en">Selected in the medium-length (animation) competition, Brive Film Festival</span></span></div><span class="p"><span class="fr">Sélection</span><span class="en">Selection</span></span></li>
+      <li><span class="y">2022</span><div class="t"><strong><span class="fr">AKI, court métrage</span><span class="en">AKI, short film</span></strong><span><span class="fr">Newen Productions · Finaliste au concours Meta Pitch</span><span class="en">Newen Productions · Finalist, Meta Pitch competition</span></span></div><span class="p"><span class="fr">Finaliste</span><span class="en">Finalist</span></span></li>
+      <li><span class="y">2022</span><div class="t"><strong>Treiz’exagéré</strong></div><span class="p"></span></li>
+      <li><span class="y">2022</span><div class="t"><strong>Miroir, mon beau miroir</strong><span><span class="fr">Finaliste au concours Imagine de TF1 · Diffusion sur TF1+</span><span class="en">Finalist, TF1 Imagine competition · Broadcast on TF1+</span></span></div><span class="p"><span class="fr">Finaliste</span><span class="en">Finalist</span></span></li>
+      <li><span class="y">2021</span><div class="t"><strong>The Samurai Willow</strong><span><span class="fr">Long métrage d’animation, en écriture avec le réalisateur Philippe Duchêne</span><span class="en">Animated feature film, in writing with director Philippe Duchêne</span></span></div><span class="p"><span class="fr">En écriture</span><span class="en">In writing</span></span></li>
+      <li><span class="y">2021</span><div class="t"><strong>Le Crime lui va si bien</strong><span><span class="fr">Pré-production, commande</span><span class="en">Pre-production, commissioned</span></span></div><span class="p"><span class="fr">Pré-production</span><span class="en">Pre-production</span></span></li>
+      <li><span class="y">2019</span><div class="t"><strong>Poker Battle (VR/360°)</strong><span><span class="fr">Sélection en compétition des courts métrages VR/360° du festival organisé par Satis-Screen4all</span><span class="en">Selected in the VR/360° short film competition, festival organised by Satis-Screen4all</span></span></div><span class="p"><span class="fr">Sélection</span><span class="en">Selection</span></span></li>
+      <li><span class="y">2018</span><div class="t"><strong><span class="fr">Court métrage de sensibilisation aux aidants de personnes atteintes de la maladie d’Alzheimer</span><span class="en">Awareness short film for carers of people with Alzheimer’s disease</span></strong><span>Prod8</span></div><span class="p"><span class="fr">Court métrage</span><span class="en">Short film</span></span></li>
+      <li><span class="y">2018</span><div class="t"><strong>Demain à l’aube</strong><span><span class="fr">Court métrage · Prod8 · France 2 · Lauréat du concours du Téléthon du cinéma, Prix du meilleur film</span><span class="en">Short film · Prod8 · France 2 · Winner of the Téléthon du cinéma competition, Best Film Award</span></span></div><span class="p"><span class="fr">Lauréat</span><span class="en">Winner</span></span></li>
+    </ul>
+    <h3 class="xh"><span class="fr">Game / Narrative designer</span><span class="en">Game / Narrative designer</span></h3>
+    <ul class="xp">
+      <li><span class="y">2026</span><div class="t"><strong>Narrative Designer</strong><span>Paper Shredder · Embers Studios</span></div><span class="p">PS5, Xbox, PC</span></li>
+      <li><span class="y">2024</span><div class="t"><strong>Narrative Designer</strong><span>MXGP 2024 · Artefacts Studios</span></div><span class="p">PS5, Xbox, PC</span></li>
+      <li><span class="y">2022</span><div class="t"><strong>Game / Narrative Designer</strong><span><a href="https://www.sandbox.game/en/" target="_blank" rel="noopener">The Sandbox</a></span></div><span class="p">PC</span></li>
+      <li><span class="y">2022</span><div class="t"><strong>Narrative Designer</strong><span><a href="https://store.steampowered.com/app/1605220/Dune_Spice_Wars/?l=french" target="_blank" rel="noopener">Dune: Spice Wars</a> · Shiro Games</span></div><span class="p">PC</span></li>
+      <li><span class="y">2021</span><div class="t"><strong>Game / Narrative Designer</strong><span><span class="fr">Projet non annoncé</span><span class="en">Unannounced project</span> · Tap4Fun Paris</span></div><span class="p">F2P mobile</span></li>
+      <li><span class="y">2019-2021</span><div class="t"><strong>Game Designer / Narrative Designer</strong><span><a href="https://apps.apple.com/us/app/love-star-choices-story/id1533578468" target="_blank" rel="noopener">Love Stars</a> · Pocket Story</span></div><span class="p">F2P mobile</span></li>
+      <li><span class="y">2018-2021</span><div class="t"><strong>Game Jams</strong><span><span class="fr">Scénario et dialogues créés en 48 heures :</span><span class="en">Script and dialogue written in 48 hours:</span> <a href="https://v3.globalgamejam.org/2021/games/conquistador-0" target="_blank" rel="noopener">Conquista d’Or</a>, <a href="https://globalgamejam.org/2019/games/spaceimmo" target="_blank" rel="noopener">Space Immo</a>, Global Game Jam, <a href="https://www.utopialesgamejam.com/ugj-2017/" target="_blank" rel="noopener">Game Jam des Utopiales de Nantes</a></span></div><span class="p">Game jam</span></li>
+    </ul>
+  </section>
+
+  <section id="projets">
+    <div class="sh"><span class="n">02</span><h2><span class="fr">Projets séries et films</span><span class="en">Series and film projects</span></h2></div>
+    <p class="note"><span class="fr">Bibles et one-pagers. Chaque dossier est protégé par un mot de passe, disponible sur demande.</span><span class="en">Bibles and one-pagers. Each file is password protected, available on request.</span></p>
+    <div class="filters" role="group" aria-label="Filtrer par genre / Filter by genre">
+      <button type="button" data-f="all" aria-pressed="true"><span class="fr">Tous</span><span class="en">All</span></button>
+      <button type="button" data-f="hist" aria-pressed="false"><span class="fr">Historique</span><span class="en">Historical</span></button>
+      <button type="button" data-f="thriller" aria-pressed="false">Thriller</button>
+      <button type="button" data-f="com" aria-pressed="false"><span class="fr">Comédie</span><span class="en">Comedy</span></button>
+      <button type="button" data-f="rom" aria-pressed="false">Romance</button>
+    </div>
+    <p id="filter-live" aria-live="polite" class="note" style="margin:0 0 1rem;font-size:.85rem"></p>
+    <div class="rail-wrap" id="rail-wrap">
+      <div class="rail-view">
+        <div class="cols" id="cols">
+          <a class="col" data-g="hist" href="../projets/rose-bertin.html" rel="noopener">
+            <span class="num">01</span>
+            <span class="fmt"><span class="fr">Fiction historique · 6 × 50′</span><span class="en">Historical fiction · 6 × 50′</span></span>
+            <h3>Rose Bertin</h3>
+            <p><span class="fr">L’étoffe d’une liberté : au siècle des Lumières, la couturière de Marie-Antoinette rayonne sur l’Europe, une femme libre au cœur d’une monarchie qu’elle habille et qu’elle fragilise par son indépendance.</span><span class="en">The fabric of freedom: in the Age of Enlightenment, Marie-Antoinette’s dressmaker shines across Europe, a free woman at the heart of a monarchy she dresses and unsettles with her independence.</span></p>
+            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
+          </a>
+          <a class="col" data-g="thriller" href="../projets/modulor.html" rel="noopener">
+            <span class="num">02</span>
+            <span class="fmt"><span class="fr">Thriller psychologique · 4 × 56′</span><span class="en">Psychological thriller · 4 × 56′</span></span>
+            <h3>Modulor</h3>
+            <p><span class="fr">Quand on a un tueur pour voisin, le danger n’est pas à votre porte, il est de l’autre côté du mur.</span><span class="en">When your neighbour is a killer, the danger is not at your door, it is on the other side of the wall.</span></p>
+            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
+          </a>
+          <a class="col" data-g="com" href="../projets/faia-maire-courage.html" rel="noopener">
+            <span class="num">03</span>
+            <span class="fmt"><span class="fr">Comédie familiale · 6 × 26′</span><span class="en">Family comedy · 6 × 26′</span></span>
+            <h3>Maire courage</h3>
+            <p><span class="fr">Mère d’un seul ado, maire de mille grands enfants, dans un village du Sud, Jade se retrouve mairesse par intérim malgré elle.</span><span class="en">Mother of one teenager, mayor of a thousand grown-up kids, in a village in the South, Jade ends up acting mayor against her will.</span></p>
+            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
+          </a>
+          <a class="col" data-g="rom" href="../projets/ropes.html" rel="noopener">
+            <span class="num">04</span>
+            <span class="fmt"><span class="fr">Dark romance · 6 × 56′</span><span class="en">Dark romance · 6 × 56′</span></span>
+            <h3>Ropes</h3>
+            <p><span class="fr">De Mère Teresa à Madame Claude, Émilie infiltre un Paris secret de cordes et de désir pour retrouver son mari disparu.</span><span class="en">From Mother Teresa to Madame Claude, Émilie infiltrates a secret Paris of ropes and desire to find her missing husband.</span></p>
+            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
+          </a>
+          <a class="col" data-g="thriller" href="../projets/meurtres-a-cahors.html" rel="noopener">
+            <span class="num">05</span>
+            <span class="fmt"><span class="fr">Thriller · Téléfilm</span><span class="en">Thriller · TV movie</span></span>
+            <h3>Meurtres à Cahors</h3>
+            <p><span class="fr">Légende du diable du Pont Valentré, grandes familles du Lot et meurtre d’un historien amateur, collection « Meurtres à… ».</span><span class="en">The legend of the devil of the Pont Valentré, great families of the Lot and the murder of an amateur historian, part of the “Meurtres à…” collection.</span></p>
+            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
+          </a>
+          <a class="col" data-g="hist" href="../projets/elisabeth-de-miribel.html" rel="noopener">
+            <span class="num">06</span>
+            <span class="fmt"><span class="fr">Drame historique · 6 × 56′</span><span class="en">Historical drama · 6 × 56′</span></span>
+            <h3>Élisabeth de Miribel</h3>
+            <p><span class="fr">Le premier résistant était une femme. Résistance, diplomatie et lettres intimes à travers l’Europe et le monde.</span><span class="en">The first Resistance fighter was a woman. Resistance, diplomacy and intimate letters across Europe and the world.</span></p>
+            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="awards">
+    <div class="sh"><span class="n">03</span><h2>Awards</h2></div>
+    <div class="aw">
+      <div><span class="s"><span class="fr">Lauréat</span><span class="en">Winner</span></span><h3>Demain à l’aube</h3><p><span class="fr">Prix du meilleur film au concours du Téléthon du cinéma (Prod8, France 2).</span><span class="en">Best Film Award, Téléthon du cinéma competition (Prod8, France 2).</span></p></div>
+      <div><span class="s"><span class="fr">Finaliste</span><span class="en">Finalist</span></span><h3><span class="fr">AKI, pilote Shortcom</span><span class="en">AKI, Shortcom pilot</span></h3><p><span class="fr">Concours Imagine TF1. Diffusion sur TF1+.</span><span class="en">Imagine TF1 competition. Broadcast on TF1+.</span></p></div>
+      <div><span class="s"><span class="fr">Finaliste</span><span class="en">Finalist</span></span><h3>Miroir, mon beau miroir</h3><p><span class="fr">Concours Imagine TF1. Diffusion sur TF1+.</span><span class="en">Imagine TF1 competition. Broadcast on TF1+.</span></p></div>
+      <div><span class="s"><span class="fr">Finaliste</span><span class="en">Finalist</span></span><h3><span class="fr">AKI, court métrage</span><span class="en">AKI, short film</span></h3><p><span class="fr">Concours Meta Pitch (Newen Productions).</span><span class="en">Meta Pitch competition (Newen Productions).</span></p></div>
+      <div><span class="s"><span class="fr">Sélection</span><span class="en">Selection</span></span><h3>Élisabeth de Miribel</h3><p><span class="fr">Compétition des moyens métrages (animation) du Festival du film de Brive.</span><span class="en">Medium-length (animation) competition, Brive Film Festival.</span></p></div>
+      <div><span class="s"><span class="fr">Sélection</span><span class="en">Selection</span></span><h3>Poker Battle (VR/360°)</h3><p><span class="fr">Compétition VR/360° du festival organisé par Satis-Screen4all.</span><span class="en">VR/360° competition, festival organised by Satis-Screen4all.</span></p></div>
+      <div><span class="s"><span class="fr">Finaliste</span><span class="en">Finalist</span></span><h3><span class="fr">Le silence est une preuve d’amour</span><span class="en">Silence Is a Proof of Love</span></h3><p><span class="fr">Concours d’écriture audiovisuelle.</span><span class="en">Audiovisual writing competition.</span></p></div>
+    </div>
+  </section>
+
+  <section id="parcours">
+    <div class="sh"><span class="n">04</span><h2><span class="fr">Parcours</span><span class="en">Background</span></h2></div>
+    <ul class="chips" style="margin-bottom:2.5rem">
+      <li>Narrative Design</li><li>Game Design</li><li>Screenwriting</li><li>UE5</li><li>Blueprint</li><li>UI/UX</li>
+    </ul>
+    <div class="acc">
+      <details open>
+        <summary><span class="fr">Enseignement</span><span class="en">Teaching</span></summary>
+        <ul>
+          <li><span class="fr">Depuis 2024 : intervenant à la formation ISART Digital sur la conception narrative</span><span class="en">Since 2024: guest lecturer on narrative design at ISART Digital</span></li>
+          <li><span class="fr">Depuis 2024 : enseignant en conception narrative et écriture de scénario à l’école Brassart (Paris)</span><span class="en">Since 2024: teacher of narrative design and screenwriting at Brassart school (Paris)</span></li>
+          <li><span class="fr">2023 : formateur en narrative design chez Artwork-VFx</span><span class="en">2023: narrative design trainer at Artwork-VFx</span></li>
+        </ul>
+      </details>
+      <details>
+        <summary><span class="fr">Formations</span><span class="en">Training</span></summary>
+        <ul>
+          <li><span class="fr">Fémis : écriture d’une bible dans le cadre de la création d’une série</span><span class="en">Fémis: writing a bible for the creation of a series</span></li>
+          <li><span class="fr">CEEA : construction d’un épisode d’une série policière</span><span class="en">CEEA: structuring an episode of a crime series</span></li>
+          <li><span class="fr">Atelier « Dialoguer une quotidienne » (Guillaume Desouhant)</span><span class="en">Workshop “Writing dialogue for a daily series” (Guillaume Desouhant)</span></li>
+          <li><span class="fr">Séries télévisées : la révolution narrative (Nicola Lusuardi)</span><span class="en">TV series: the narrative revolution (Nicola Lusuardi)</span></li>
+          <li><span class="fr">Créer une bible de série (Denis Lima)</span><span class="en">Creating a series bible (Denis Lima)</span></li>
+          <li><span class="fr">Écrire une bible pour une série TV d’animation adaptée d’une BD</span><span class="en">Writing a bible for an animated TV series adapted from a comic</span></li>
+          <li><span class="fr">Udemy : Unreal Engine 5 / Blueprint ; UI/UX Design</span><span class="en">Udemy: Unreal Engine 5 / Blueprint; UI/UX Design</span></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section id="confiance">
+    <div class="sh"><span class="n">05</span><h2><span class="fr">Ils m’ont fait confiance</span><span class="en">They trusted me</span></h2></div>
+    <ul class="chips trust">
+      <li>France 2</li>
+      <li>Les Schtroumpfs</li>
+      <li>Les Lapins Crétins</li>
+      <li>Le Petit Prince</li>
+      <li>The Walking Dead</li>
+      <li>Hellboy</li>
+      <li>Lionsgate</li>
+      <li>Original Stormtrooper</li>
+      <li>Warner Music Group</li>
+      <li>ISART Digital</li>
+      <li>tap4fun</li>
+      <li>Shiro Games</li>
+      <li>Artefacts Studio</li>
+      <li>The Sandbox</li>
+      <li>Nuclear Blast Records</li>
+    </ul>
+  </section>
+
+  <section id="contact">
+    <div class="sh"><span class="n">06</span><h2>Contact</h2></div>
+    <div class="ct">
+      <div class="box">
+        <h3>Email</h3>
+        <p class="val">ghellis.yohann@gmail.com</p>
+        <button type="button" class="copy" data-copy="ghellis.yohann@gmail.com"><span class="fr">Copier l’adresse</span><span class="en">Copy address</span></button>
+      </div>
+      <div class="box">
+        <h3><span class="fr">Téléphone</span><span class="en">Phone</span></h3>
+        <p class="val">+33 7 85 90 59 16</p>
+        <button type="button" class="copy" data-copy="+33 7 85 90 59 16"><span class="fr">Copier le numéro</span><span class="en">Copy number</span></button>
+      </div>
+      <div class="box">
+        <h3><span class="fr">Agent</span><span class="en">Agent</span></h3>
+        <p class="val">Catherine Davray</p>
+        <p class="sub">agence@davray.fr</p>
+        <button type="button" class="copy" data-copy="agence@davray.fr"><span class="fr">Copier l’adresse</span><span class="en">Copy address</span></button>
+      </div>
+    </div>
+    <div class="links">
+      <a class="btn" href="https://www.linkedin.com/in/yohann-gh-491b72199/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://linktr.ee/yohannghe" target="_blank" rel="noopener">Linktree</a>
+    </div>
+  </section>
+
+  <footer>© Yohann Ghellis</footer>
+</main>
+
+<nav class="optnav" aria-label="Navigation entre options de démo">
+  <span>Option B · Générique</span>
+  <a href="option-A.html">A</a>
+  <a href="option-B.html" aria-current="true">B</a>
+  <a href="option-C.html">C</a>
+</nav>
+
+<!-- Libs CDN — ordre : gsap core, puis plugins, puis Lenis, puis notre script -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Draggable.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/InertiaPlugin.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js" defer></script>
+
+<script defer>
+(function(){
+  'use strict';
+
+  var root=document.documentElement;
+  var params=new URLSearchParams(location.search);
+  var forceMotionOff=params.get('motion')==='off';
+  var reduceMQ=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var REDUCE=forceMotionOff||reduceMQ;
+  var hasGSAP=typeof window.gsap!=='undefined';
+  var lenis=null;
+
+  /* ---------- initLang ---------- */
+  function initLang(){
+    var bFr=document.getElementById('b-fr'),bEn=document.getElementById('b-en');
+    function setLang(l){
+      if(l==='en'){root.setAttribute('data-lang','en');}else{root.removeAttribute('data-lang');}
+      root.lang=l==='en'?'en':'fr';
+      bFr.setAttribute('aria-pressed',l==='en'?'false':'true');
+      bEn.setAttribute('aria-pressed',l==='en'?'true':'false');
+      try{localStorage.setItem('yg-lang',l);}catch(e){}
+      try{
+        document.querySelectorAll('#marquee > span').forEach(function(s){
+          var isEn=s.classList.contains('en');
+          s.style.display=(l==='en')===isEn?'':'none';
+        });
+      }catch(e){}
+      try{if(hasGSAP&&window.ScrollTrigger)window.ScrollTrigger.refresh();}catch(e){}
+    }
+    bFr.addEventListener('click',function(){setLang('fr');});
+    bEn.addEventListener('click',function(){setLang('en');});
+    var saved=null;try{saved=localStorage.getItem('yg-lang');}catch(e){}
+    if(saved==='en'){setLang('en');}
+    else{
+      document.querySelectorAll('#marquee > span.en').forEach(function(s){s.style.display='none';});
+    }
+  }
+
+  /* ---------- initFilters (Flip) ---------- */
+  function initFilters(){
+    var fb=document.querySelectorAll('.filters button'),cols=document.getElementById('cols');
+    var live=document.getElementById('filter-live');
+    function announce(n){
+      if(!live)return;
+      var en=root.getAttribute('data-lang')==='en';
+      live.textContent=en?(n+' project'+(n>1?'s':'')+' shown'):(n+' projet'+(n>1?'s':'')+' affiché'+(n>1?'s':''));
+    }
+    fb.forEach(function(b){
+      b.addEventListener('click',function(){
+        var f=b.getAttribute('data-f');
+        var cards=Array.prototype.slice.call(cols.querySelectorAll('.col'));
+        var state=null;
+        try{if(hasGSAP&&window.Flip)state=window.Flip.getState(cards);}catch(e){}
+        fb.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+        var n=0;
+        cards.forEach(function(c){
+          var show=f==='all'||c.getAttribute('data-g')===f;
+          c.hidden=!show;
+          if(show){n++;c.querySelector('.num').textContent=(n<10?'0':'')+n;}
+        });
+        announce(n);
+        try{
+          if(hasGSAP&&window.Flip&&state&&!REDUCE){
+            window.Flip.from(state,{duration:.5,ease:'power2.inOut',absolute:true,stagger:.03});
+          }
+        }catch(e){}
+      });
+    });
+  }
+
+  /* ---------- initCopy ---------- */
+  function initCopy(){
+    document.querySelectorAll('.copy').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var txt=btn.getAttribute('data-copy');
+        var prev=btn.innerHTML;
+        function done(ok){
+          btn.textContent=ok?(root.getAttribute('data-lang')==='en'?'Copied':'Copié'):(root.getAttribute('data-lang')==='en'?'Select and copy':'Sélectionnez et copiez');
+          setTimeout(function(){btn.innerHTML=prev;},1800);
+        }
+        try{navigator.clipboard.writeText(txt).then(function(){done(true);},function(){done(false);});}
+        catch(e){done(false);}
+      });
+    });
+  }
+
+  /* ---------- bouncing letters (existing behaviour, kept) ---------- */
+  function initBounceLetters(){
+    var words=document.querySelectorAll('#name .w');
+    var all=[];
+    words.forEach(function(w){
+      var t=w.textContent;w.textContent='';
+      t.split('').forEach(function(c){
+        var s=document.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.textContent=c;w.appendChild(s);all.push(s);
+      });
+    });
+    function bounce(el){
+      if(REDUCE)return;
+      el.classList.remove('b');void el.offsetWidth;el.classList.add('b');
+    }
+    all.forEach(function(el){
+      el.addEventListener('mouseenter',function(){bounce(el);});
+      el.addEventListener('touchstart',function(){bounce(el);},{passive:true});
+    });
+    return {all:all,bounce:bounce};
+  }
+
+  /* ---------- initMarquee ---------- */
+  function initMarquee(bounceState){
+    var wrap=document.getElementById('marquee');
+    if(!wrap)return;
+    if(REDUCE||!hasGSAP){return;} /* static marquee in reduced motion, CSS already truncates nicely via overflow hidden */
+    var x=0;
+    var speed=1.1; /* px per frame baseline */
+    var dir=1;
+    var width=0;
+    function measure(){width=wrap.scrollWidth/2||wrap.scrollWidth;}
+    measure();
+    window.addEventListener('resize',measure);
+    gsap.ticker.add(function(){
+      x-=speed*dir;
+      if(width>0){
+        if(x<=-width)x=0;
+        if(x>=0&&dir<0)x=-width;
+      }
+      wrap.style.transform='translateX('+x+'px) skewX('+Math.max(-8,Math.min(8,-dir*speed*2.2))+'deg)';
+    });
+    lenisVelocityHook=function(velocity,direction){
+      var v=Math.max(.4,Math.min(6,Math.abs(velocity)*2+.6));
+      speed=v;
+      dir=direction>=0?1:-1;
+    };
+  }
+  var lenisVelocityHook=null;
+
+  /* ---------- initMotion: Lenis, intro, scroll reveals, pin horizontal, cursor-triggered transitions ---------- */
+  function initMotion(){
+    if(REDUCE||!hasGSAP){
+      document.querySelectorAll('[data-reveal]').forEach(function(el){el.style.opacity='1';});
+      return;
+    }
+    try{gsap.registerPlugin(window.ScrollTrigger,window.SplitText,window.Flip,window.Draggable,window.InertiaPlugin);}catch(e){}
+
+    /* Lenis smooth scroll */
+    try{
+      if(window.Lenis){
+        lenis=new window.Lenis({lerp:.1,anchors:{offset:-72}});
+        lenis.on('scroll',function(e){
+          try{if(window.ScrollTrigger)window.ScrollTrigger.update();}catch(err){}
+          if(lenisVelocityHook)lenisVelocityHook(e.velocity||0,e.direction||1);
+        });
+        function raf(time){lenis.raf(time);requestAnimationFrame(raf);}
+        requestAnimationFrame(raf);
+      }
+    }catch(e){}
+
+    /* section title split + weight scrub */
+    try{
+      document.querySelectorAll('.sh h2').forEach(function(h2){
+        var split=new window.SplitText(h2,{type:'words,chars',wordsClass:'word',aria:'auto'});
+        gsap.set(split.chars,{yPercent:110,display:'inline-block'});
+        gsap.set(h2,{fontWeight:300});
+        gsap.timeline({scrollTrigger:{trigger:h2,start:'top 85%',once:true}})
+          .to(split.chars,{yPercent:0,duration:.7,stagger:.02,ease:'expo.out'});
+        gsap.to(h2,{fontWeight:900,scrollTrigger:{trigger:h2,start:'top 90%',end:'top 40%',scrub:true}});
+      });
+    }catch(e){}
+
+    /* numbers quick count */
+    try{
+      document.querySelectorAll('.sh .n').forEach(function(n){
+        var target=parseInt(n.textContent,10)||0;
+        var obj={v:0};
+        gsap.fromTo(obj,{v:0},{v:target,duration:.6,ease:'power1.out',snap:{v:1},
+          scrollTrigger:{trigger:n,start:'top 85%',once:true},
+          onUpdate:function(){n.textContent=(obj.v<10?'0':'')+Math.round(obj.v);}
+        });
+      });
+    }catch(e){}
+
+    /* generic reveals for cards */
+    try{
+      gsap.utils.toArray('.aw > div, .box, details').forEach(function(el){
+        gsap.fromTo(el,{autoAlpha:0,y:24},{autoAlpha:1,y:0,duration:.6,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 90%',once:true}});
+      });
+    }catch(e){}
+
+    /* matchMedia: horizontal pin on desktop, vertical reveal on mobile */
+    try{
+      var mm=gsap.matchMedia();
+      mm.add({isDesktop:'(min-width:1024px)',isMobile:'(max-width:1023px)',reduced:'(prefers-reduced-motion: reduce)'},function(ctx){
+        var railWrap=document.getElementById('rail-wrap'),cols=document.getElementById('cols');
+        if(ctx.conditions.isDesktop&&!ctx.conditions.reduced){
+          railWrap.classList.add('pin-ready');
+          requestAnimationFrame(function(){
+            var scrollAmount=Math.max(0,cols.scrollWidth-railWrap.clientWidth);
+            var tween=gsap.to(cols,{x:-scrollAmount,ease:'none',
+              scrollTrigger:{trigger:railWrap,start:'top top',end:'+='+(scrollAmount+window.innerHeight*.5),scrub:1,pin:true,invalidateOnRefresh:true}
+            });
+            /* keyboard focus keeps a card visible */
+            cols.querySelectorAll('.col').forEach(function(card){
+              card.addEventListener('focus',function(){
+                try{
+                  var rect=card.getBoundingClientRect();
+                  if(lenis&&window.ScrollTrigger){
+                    var st=tween.scrollTrigger;
+                    var progress=card.offsetLeft/Math.max(1,scrollAmount);
+                    var y=st.start+(st.end-st.start)*Math.min(1,progress);
+                    lenis.scrollTo(y,{duration:.6});
+                  }
+                }catch(e){}
+              });
+            });
+            return function(){railWrap.classList.remove('pin-ready');};
+          });
+        } else {
+          railWrap.classList.remove('pin-ready');
+          gsap.set(cols,{x:0});
+          cols.querySelectorAll('.col').forEach(function(card){
+            gsap.fromTo(card,{autoAlpha:0,y:30},{autoAlpha:1,y:0,duration:.6,ease:'power2.out',scrollTrigger:{trigger:card,start:'top 92%',once:true}});
+          });
+        }
+      });
+    }catch(e){}
+
+    /* badge drag */
+    try{
+      var swing=document.getElementById('swing'),badge=document.getElementById('badge');
+      if(window.Draggable&&badge){
+        swing.style.animation='none';
+        window.Draggable.create(badge,{
+          type:'x,y',inertia:true,bounds:{minX:-60,maxX:60,minY:-20,maxY:80},
+          onDragEnd:function(){
+            gsap.to(badge,{x:0,y:0,duration:1,ease:'elastic.out(1,0.3)'});
+          }
+        });
+      }
+    }catch(e){}
+  }
+
+  /* ---------- initIntro ---------- */
+  function initIntro(){
+    var intro=document.getElementById('intro'),skip=document.getElementById('intro-skip');
+    if(REDUCE||!hasGSAP){
+      try{document.querySelectorAll('[data-reveal]').forEach(function(el){el.style.opacity='1';});}catch(e){}
+      return;
+    }
+    var already=false;
+    try{already=sessionStorage.getItem('yg-intro-seen')==='1';}catch(e){}
+    if(already)return;
+
+    intro.hidden=false;
+    skip.hidden=false;
+    document.body.style.overflow='hidden';
+
+    function finish(){
+      intro.hidden=true;
+      skip.hidden=true;
+      document.body.style.overflow='';
+      try{sessionStorage.setItem('yg-intro-seen','1');}catch(e){}
+    }
+
+    var bars=intro.querySelectorAll('.bar');
+    var tl=gsap.timeline({onComplete:finish});
+    tl.set(bars,{scaleY:1})
+      .to(bars,{scaleY:0,transformOrigin:'bottom',duration:.5,stagger:.06,ease:'expo.out'},.5);
+
+    function skipNow(){tl.progress(1).kill();finish();}
+    skip.addEventListener('click',skipNow);
+    window.addEventListener('keydown',function onKey(e){skipNow();window.removeEventListener('keydown',onKey);},{once:true});
+    intro.addEventListener('click',skipNow,{once:true});
+  }
+
+  /* ---------- initCursor ---------- */
+  function initCursor(){
+    var canHover=window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    if(!canHover||REDUCE)return;
+    var el=document.getElementById('cursor');
+    if(!el)return;
+    el.style.display='flex';
+    var x=0,y=0;
+    window.addEventListener('mousemove',function(e){
+      x=e.clientX;y=e.clientY;
+      el.style.left=x+'px';el.style.top=y+'px';
+    });
+    function setLabel(text,big){
+      el.textContent=text||'';
+      if(big){el.style.width='88px';el.style.height='88px';el.style.background='var(--c2)';}
+      else{el.style.width='8px';el.style.height='8px';el.style.background='var(--fg)';el.textContent='';}
+    }
+    var en=function(){return root.getAttribute('data-lang')==='en';};
+    document.querySelectorAll('.col').forEach(function(card){
+      card.addEventListener('mouseenter',function(){setLabel(en()?'OPEN':'OUVRIR',true);});
+      card.addEventListener('mouseleave',function(){setLabel('',false);});
+    });
+    document.querySelectorAll('.copy').forEach(function(btn){
+      btn.addEventListener('mouseenter',function(){setLabel(en()?'COPY':'COPIER',true);});
+      btn.addEventListener('mouseleave',function(){setLabel('',false);});
+    });
+    document.addEventListener('mouseleave',function(){el.classList.add('hide');});
+    document.addEventListener('mouseenter',function(){el.classList.remove('hide');});
+  }
+
+  /* ---------- initTransitions: exit bars sweep before navigating to a project ---------- */
+  function initTransitions(){
+    document.querySelectorAll('.col').forEach(function(card){
+      card.addEventListener('click',function(ev){
+        var href=card.getAttribute('href');
+        if(!href)return;
+        if(REDUCE||!hasGSAP){return;} /* let the default navigation happen */
+        ev.preventDefault();
+        var exit=document.getElementById('exit-bars');
+        var bars=exit.querySelectorAll('.bar');
+        exit.style.visibility='visible';
+        gsap.set(bars,{scaleY:0,transformOrigin:'top'});
+        gsap.to(bars,{scaleY:1,duration:.5,stagger:.05,ease:'power2.in',onComplete:function(){
+          window.location.href=href;
+        }});
+      });
+    });
+  }
+
+  /* ---------- boot ---------- */
+  function boot(){
+    root.classList.add('js-ready');
+    initLang();
+    initFilters();
+    initCopy();
+    var bounceState=initBounceLetters();
+    initIntro();
+    initMarquee(bounceState);
+    initMotion();
+    initCursor();
+    initTransitions();
+    /* bounce letters once on load, matching the existing site's entrance feel */
+    setTimeout(function(){
+      bounceState.all.forEach(function(el,i){setTimeout(function(){bounceState.bounce(el);},i*70);});
+    },REDUCE?0:900);
+  }
+
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',boot);
+  }else{
+    boot();
+  }
+})();
+</script>
+
+</body>
+</html>
