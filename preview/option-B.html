@@ -143,29 +143,6 @@ section{padding-block:clamp(3rem,7vw,5.5rem) 0}
 .xp .t a:hover{text-decoration-color:var(--c2);color:var(--c2)}
 .xp .p{font:400 .8rem var(--font-mono);color:var(--muted);text-align:right}
 
-/* filters */
-.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
-.filters button{font:700 .9rem var(--font-body);background:transparent;color:var(--fg);border:2px solid var(--fg);border-radius:999px;padding:.45rem 1rem;cursor:pointer}
-.filters button[aria-pressed="true"]{background:var(--fg);color:var(--ink)}
-
-/* project columns: pinned horizontal rail on desktop, stacked on mobile */
-.rail-wrap{position:relative}
-.rail-view{overflow:hidden}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
-.col{display:flex;flex-direction:column;gap:.9rem;padding:1.25rem;border-radius:1.25rem;color:var(--ink);text-decoration:none;min-width:0;min-height:22rem;transition:transform .25s}
-.col:hover,.col:focus-visible{transform:translateY(-6px) rotate(-.6deg)}
-.col[hidden]{display:none}
-.col:nth-child(1){background:var(--c1)}.col:nth-child(2){background:var(--c2)}.col:nth-child(3){background:var(--c3)}.col:nth-child(4){background:var(--c4)}.col:nth-child(5){background:var(--c5)}.col:nth-child(6){background:var(--c6)}
-.col .num{font-family:var(--font-display);font-weight:900;font-size:3.6rem;line-height:.9;letter-spacing:-.04em}
-.col .fmt{font:500 .75rem var(--font-mono);letter-spacing:.06em;text-transform:uppercase}
-.col h3{font-family:var(--font-display);font-weight:900;font-size:1.35rem;line-height:1.15;margin:0;text-transform:uppercase;text-wrap:balance}
-.col p{margin:0;font-size:.98rem;line-height:1.5;flex:1}
-.col .go{font-weight:700;font-size:.9rem;border-top:2px solid var(--ink);padding-top:.7rem}
-@media (min-width:1024px){
-  html.js-ready .rail-wrap.pin-ready .cols{display:flex;flex-wrap:nowrap;gap:1.5rem;width:max-content}
-  html.js-ready .rail-wrap.pin-ready .col{width:22rem;flex:0 0 auto;min-height:26rem}
-}
-
 /* awards */
 .aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
 .aw div{background:var(--panel);border-radius:1.25rem;padding:1.4rem;border-top:.5rem solid var(--c2)}
@@ -203,16 +180,6 @@ details li::before{content:"";position:absolute;left:0;top:.55em;width:.7rem;hei
 .links{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
 footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-block:1.5rem 2.5rem;font:500 .85rem var(--font-mono);color:var(--muted)}
 
-/* exit transition */
-#exit-bars{position:fixed;inset:0;z-index:99;display:flex;pointer-events:none;visibility:hidden}
-#exit-bars .bar{flex:1;transform:scaleY(0);transform-origin:top}
-#exit-bars .bar:nth-child(1){background:var(--c6)}
-#exit-bars .bar:nth-child(2){background:var(--c5)}
-#exit-bars .bar:nth-child(3){background:var(--c4)}
-#exit-bars .bar:nth-child(4){background:var(--c3)}
-#exit-bars .bar:nth-child(5){background:var(--c2)}
-#exit-bars .bar:nth-child(6){background:var(--c1)}
-
 /* option switcher */
 .optnav{position:fixed;left:1rem;bottom:1rem;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.5rem .9rem;font:500 .75rem var(--font-mono);display:flex;align-items:center;gap:.6rem;color:var(--muted)}
 .optnav a{padding:.15rem .5rem;border-radius:999px;text-decoration:none;color:var(--muted)}
@@ -227,12 +194,11 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
   .avatar{width:5.5rem;height:5.5rem;font-size:1.8rem}
   .xp li{grid-template-columns:minmax(0,1fr);gap:.5rem}
   .xp .p{text-align:left}
-  .col{min-height:0}
 }
 @media (prefers-reduced-motion:reduce){
   .swing,h1 .ch.b{animation:none}
-  .btn,.col,.index a,.index a .plate,.index a small{transition:none}
-  #intro,#exit-bars{display:none !important}
+  .btn,.index a,.index a .plate,.index a small{transition:none}
+  #intro{display:none !important}
 }
 </style>
 </head>
@@ -242,9 +208,6 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
   <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
 </div>
 <button type="button" class="intro-skip" id="intro-skip" hidden><span class="fr">Passer l’intro</span><span class="en">Skip intro</span></button>
-<div id="exit-bars" aria-hidden="true">
-  <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
-</div>
 <div id="cursor" aria-hidden="true"></div>
 
 <header class="top">
@@ -269,7 +232,7 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
       <div class="roles"><span><span class="fr">Scénariste</span><span class="en">Screenwriter</span></span><span>Narrative Designer</span><span>Game Designer</span></div>
       <div class="actions">
         <a class="btn solid" href="#contact"><span class="fr">Me contacter</span><span class="en">Get in touch</span></a>
-        <a class="btn" href="#projets"><span class="fr">Voir les projets</span><span class="en">See projects</span></a>
+        <a class="btn" href="../projets.html"><span class="fr">Voir les projets</span><span class="en">See projects</span></a>
       </div>
     </div>
     <div class="lanyard" aria-hidden="true">
@@ -295,11 +258,10 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
 
   <nav class="index" aria-label="Sommaire">
     <a href="#experiences"><span class="plate"></span><small>01</small><span class="fr">Expériences</span><span class="en">Experience</span></a>
-    <a href="#projets"><span class="plate"></span><small>02</small><span class="fr">Projets</span><span class="en">Projects</span></a>
-    <a href="#awards"><span class="plate"></span><small>03</small>Awards</a>
-    <a href="#parcours"><span class="plate"></span><small>04</small><span class="fr">Parcours</span><span class="en">Background</span></a>
-    <a href="#confiance"><span class="plate"></span><small>05</small><span class="fr">Références</span><span class="en">Credits</span></a>
-    <a href="#contact"><span class="plate"></span><small>06</small>Contact</a>
+    <a href="#awards"><span class="plate"></span><small>02</small>Awards</a>
+    <a href="#parcours"><span class="plate"></span><small>03</small><span class="fr">Parcours</span><span class="en">Background</span></a>
+    <a href="#confiance"><span class="plate"></span><small>04</small><span class="fr">Références</span><span class="en">Credits</span></a>
+    <a href="#contact"><span class="plate"></span><small>05</small>Contact</a>
   </nav>
 
   <section id="experiences">
@@ -331,69 +293,8 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
     </ul>
   </section>
 
-  <section id="projets">
-    <div class="sh"><span class="n">02</span><h2><span class="fr">Projets séries et films</span><span class="en">Series and film projects</span></h2></div>
-    <p class="note"><span class="fr">Bibles et one-pagers. Chaque dossier est protégé par un mot de passe, disponible sur demande.</span><span class="en">Bibles and one-pagers. Each file is password protected, available on request.</span></p>
-    <div class="filters" role="group" aria-label="Filtrer par genre / Filter by genre">
-      <button type="button" data-f="all" aria-pressed="true"><span class="fr">Tous</span><span class="en">All</span></button>
-      <button type="button" data-f="hist" aria-pressed="false"><span class="fr">Historique</span><span class="en">Historical</span></button>
-      <button type="button" data-f="thriller" aria-pressed="false">Thriller</button>
-      <button type="button" data-f="com" aria-pressed="false"><span class="fr">Comédie</span><span class="en">Comedy</span></button>
-      <button type="button" data-f="rom" aria-pressed="false">Romance</button>
-    </div>
-    <p id="filter-live" aria-live="polite" class="note" style="margin:0 0 1rem;font-size:.85rem"></p>
-    <div class="rail-wrap" id="rail-wrap">
-      <div class="rail-view">
-        <div class="cols" id="cols">
-          <a class="col" data-g="hist" href="../projets/rose-bertin.html" rel="noopener">
-            <span class="num">01</span>
-            <span class="fmt"><span class="fr">Fiction historique · 6 × 50′</span><span class="en">Historical fiction · 6 × 50′</span></span>
-            <h3>Rose Bertin</h3>
-            <p><span class="fr">L’étoffe d’une liberté : au siècle des Lumières, la couturière de Marie-Antoinette rayonne sur l’Europe, une femme libre au cœur d’une monarchie qu’elle habille et qu’elle fragilise par son indépendance.</span><span class="en">The fabric of freedom: in the Age of Enlightenment, Marie-Antoinette’s dressmaker shines across Europe, a free woman at the heart of a monarchy she dresses and unsettles with her independence.</span></p>
-            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-          </a>
-          <a class="col" data-g="thriller" href="../projets/modulor.html" rel="noopener">
-            <span class="num">02</span>
-            <span class="fmt"><span class="fr">Thriller psychologique · 4 × 56′</span><span class="en">Psychological thriller · 4 × 56′</span></span>
-            <h3>Modulor</h3>
-            <p><span class="fr">Quand on a un tueur pour voisin, le danger n’est pas à votre porte, il est de l’autre côté du mur.</span><span class="en">When your neighbour is a killer, the danger is not at your door, it is on the other side of the wall.</span></p>
-            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-          </a>
-          <a class="col" data-g="com" href="../projets/faia-maire-courage.html" rel="noopener">
-            <span class="num">03</span>
-            <span class="fmt"><span class="fr">Comédie familiale · 6 × 26′</span><span class="en">Family comedy · 6 × 26′</span></span>
-            <h3>Maire courage</h3>
-            <p><span class="fr">Mère d’un seul ado, maire de mille grands enfants, dans un village du Sud, Jade se retrouve mairesse par intérim malgré elle.</span><span class="en">Mother of one teenager, mayor of a thousand grown-up kids, in a village in the South, Jade ends up acting mayor against her will.</span></p>
-            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-          </a>
-          <a class="col" data-g="rom" href="../projets/ropes.html" rel="noopener">
-            <span class="num">04</span>
-            <span class="fmt"><span class="fr">Dark romance · 6 × 56′</span><span class="en">Dark romance · 6 × 56′</span></span>
-            <h3>Ropes</h3>
-            <p><span class="fr">De Mère Teresa à Madame Claude, Émilie infiltre un Paris secret de cordes et de désir pour retrouver son mari disparu.</span><span class="en">From Mother Teresa to Madame Claude, Émilie infiltrates a secret Paris of ropes and desire to find her missing husband.</span></p>
-            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-          </a>
-          <a class="col" data-g="thriller" href="../projets/meurtres-a-cahors.html" rel="noopener">
-            <span class="num">05</span>
-            <span class="fmt"><span class="fr">Thriller · Téléfilm</span><span class="en">Thriller · TV movie</span></span>
-            <h3>Meurtres à Cahors</h3>
-            <p><span class="fr">Légende du diable du Pont Valentré, grandes familles du Lot et meurtre d’un historien amateur, collection « Meurtres à… ».</span><span class="en">The legend of the devil of the Pont Valentré, great families of the Lot and the murder of an amateur historian, part of the “Meurtres à…” collection.</span></p>
-            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-          </a>
-          <a class="col" data-g="hist" href="../projets/elisabeth-de-miribel.html" rel="noopener">
-            <span class="num">06</span>
-            <span class="fmt"><span class="fr">Drame historique · 6 × 56′</span><span class="en">Historical drama · 6 × 56′</span></span>
-            <h3>Élisabeth de Miribel</h3>
-            <p><span class="fr">Le premier résistant était une femme. Résistance, diplomatie et lettres intimes à travers l’Europe et le monde.</span><span class="en">The first Resistance fighter was a woman. Resistance, diplomacy and intimate letters across Europe and the world.</span></p>
-            <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="awards">
-    <div class="sh"><span class="n">03</span><h2>Awards</h2></div>
+    <div class="sh"><span class="n">02</span><h2>Awards</h2></div>
     <div class="aw">
       <div><span class="s"><span class="fr">Lauréat</span><span class="en">Winner</span></span><h3>Demain à l’aube</h3><p><span class="fr">Prix du meilleur film au concours du Téléthon du cinéma (Prod8, France 2).</span><span class="en">Best Film Award, Téléthon du cinéma competition (Prod8, France 2).</span></p></div>
       <div><span class="s"><span class="fr">Finaliste</span><span class="en">Finalist</span></span><h3><span class="fr">AKI, pilote Shortcom</span><span class="en">AKI, Shortcom pilot</span></h3><p><span class="fr">Concours Imagine TF1. Diffusion sur TF1+.</span><span class="en">Imagine TF1 competition. Broadcast on TF1+.</span></p></div>
@@ -406,7 +307,7 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
   </section>
 
   <section id="parcours">
-    <div class="sh"><span class="n">04</span><h2><span class="fr">Parcours</span><span class="en">Background</span></h2></div>
+    <div class="sh"><span class="n">03</span><h2><span class="fr">Parcours</span><span class="en">Background</span></h2></div>
     <ul class="chips" style="margin-bottom:2.5rem">
       <li>Narrative Design</li><li>Game Design</li><li>Screenwriting</li><li>UE5</li><li>Blueprint</li><li>UI/UX</li>
     </ul>
@@ -435,7 +336,7 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
   </section>
 
   <section id="confiance">
-    <div class="sh"><span class="n">05</span><h2><span class="fr">Ils m’ont fait confiance</span><span class="en">They trusted me</span></h2></div>
+    <div class="sh"><span class="n">04</span><h2><span class="fr">Ils m’ont fait confiance</span><span class="en">They trusted me</span></h2></div>
     <ul class="chips trust">
       <li>France 2</li>
       <li>Les Schtroumpfs</li>
@@ -456,7 +357,7 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
   </section>
 
   <section id="contact">
-    <div class="sh"><span class="n">06</span><h2>Contact</h2></div>
+    <div class="sh"><span class="n">05</span><h2>Contact</h2></div>
     <div class="ct">
       <div class="box">
         <h3>Email</h3>
@@ -536,38 +437,6 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
     else{
       document.querySelectorAll('#marquee > span.en').forEach(function(s){s.style.display='none';});
     }
-  }
-
-  /* ---------- initFilters (Flip) ---------- */
-  function initFilters(){
-    var fb=document.querySelectorAll('.filters button'),cols=document.getElementById('cols');
-    var live=document.getElementById('filter-live');
-    function announce(n){
-      if(!live)return;
-      var en=root.getAttribute('data-lang')==='en';
-      live.textContent=en?(n+' project'+(n>1?'s':'')+' shown'):(n+' projet'+(n>1?'s':'')+' affiché'+(n>1?'s':''));
-    }
-    fb.forEach(function(b){
-      b.addEventListener('click',function(){
-        var f=b.getAttribute('data-f');
-        var cards=Array.prototype.slice.call(cols.querySelectorAll('.col'));
-        var state=null;
-        try{if(hasGSAP&&window.Flip)state=window.Flip.getState(cards);}catch(e){}
-        fb.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
-        var n=0;
-        cards.forEach(function(c){
-          var show=f==='all'||c.getAttribute('data-g')===f;
-          c.hidden=!show;
-          if(show){n++;c.querySelector('.num').textContent=(n<10?'0':'')+n;}
-        });
-        announce(n);
-        try{
-          if(hasGSAP&&window.Flip&&state&&!REDUCE){
-            window.Flip.from(state,{duration:.5,ease:'power2.inOut',absolute:true,stagger:.03});
-          }
-        }catch(e){}
-      });
-    });
   }
 
   /* ---------- initCopy ---------- */
@@ -687,44 +556,6 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
       });
     }catch(e){}
 
-    /* matchMedia: horizontal pin on desktop, vertical reveal on mobile */
-    try{
-      var mm=gsap.matchMedia();
-      mm.add({isDesktop:'(min-width:1024px)',isMobile:'(max-width:1023px)',reduced:'(prefers-reduced-motion: reduce)'},function(ctx){
-        var railWrap=document.getElementById('rail-wrap'),cols=document.getElementById('cols');
-        if(ctx.conditions.isDesktop&&!ctx.conditions.reduced){
-          railWrap.classList.add('pin-ready');
-          requestAnimationFrame(function(){
-            var scrollAmount=Math.max(0,cols.scrollWidth-railWrap.clientWidth);
-            var tween=gsap.to(cols,{x:-scrollAmount,ease:'none',
-              scrollTrigger:{trigger:railWrap,start:'top top',end:'+='+(scrollAmount+window.innerHeight*.5),scrub:1,pin:true,invalidateOnRefresh:true}
-            });
-            /* keyboard focus keeps a card visible */
-            cols.querySelectorAll('.col').forEach(function(card){
-              card.addEventListener('focus',function(){
-                try{
-                  var rect=card.getBoundingClientRect();
-                  if(lenis&&window.ScrollTrigger){
-                    var st=tween.scrollTrigger;
-                    var progress=card.offsetLeft/Math.max(1,scrollAmount);
-                    var y=st.start+(st.end-st.start)*Math.min(1,progress);
-                    lenis.scrollTo(y,{duration:.6});
-                  }
-                }catch(e){}
-              });
-            });
-            return function(){railWrap.classList.remove('pin-ready');};
-          });
-        } else {
-          railWrap.classList.remove('pin-ready');
-          gsap.set(cols,{x:0});
-          cols.querySelectorAll('.col').forEach(function(card){
-            gsap.fromTo(card,{autoAlpha:0,y:30},{autoAlpha:1,y:0,duration:.6,ease:'power2.out',scrollTrigger:{trigger:card,start:'top 92%',once:true}});
-          });
-        }
-      });
-    }catch(e){}
-
     /* badge drag */
     try{
       var swing=document.getElementById('swing'),badge=document.getElementById('badge');
@@ -791,10 +622,6 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
       else{el.style.width='8px';el.style.height='8px';el.style.background='var(--fg)';el.textContent='';}
     }
     var en=function(){return root.getAttribute('data-lang')==='en';};
-    document.querySelectorAll('.col').forEach(function(card){
-      card.addEventListener('mouseenter',function(){setLabel(en()?'OPEN':'OUVRIR',true);});
-      card.addEventListener('mouseleave',function(){setLabel('',false);});
-    });
     document.querySelectorAll('.copy').forEach(function(btn){
       btn.addEventListener('mouseenter',function(){setLabel(en()?'COPY':'COPIER',true);});
       btn.addEventListener('mouseleave',function(){setLabel('',false);});
@@ -803,37 +630,16 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:2px solid var(--fg);padding-bl
     document.addEventListener('mouseenter',function(){el.classList.remove('hide');});
   }
 
-  /* ---------- initTransitions: exit bars sweep before navigating to a project ---------- */
-  function initTransitions(){
-    document.querySelectorAll('.col').forEach(function(card){
-      card.addEventListener('click',function(ev){
-        var href=card.getAttribute('href');
-        if(!href)return;
-        if(REDUCE||!hasGSAP){return;} /* let the default navigation happen */
-        ev.preventDefault();
-        var exit=document.getElementById('exit-bars');
-        var bars=exit.querySelectorAll('.bar');
-        exit.style.visibility='visible';
-        gsap.set(bars,{scaleY:0,transformOrigin:'top'});
-        gsap.to(bars,{scaleY:1,duration:.5,stagger:.05,ease:'power2.in',onComplete:function(){
-          window.location.href=href;
-        }});
-      });
-    });
-  }
-
   /* ---------- boot ---------- */
   function boot(){
     root.classList.add('js-ready');
     initLang();
-    initFilters();
     initCopy();
     var bounceState=initBounceLetters();
     initIntro();
     initMarquee(bounceState);
     initMotion();
     initCursor();
-    initTransitions();
     /* bounce letters once on load, matching the existing site's entrance feel */
     setTimeout(function(){
       bounceState.all.forEach(function(el,i){setTimeout(function(){bounceState.bounce(el);},i*70);});

@@ -140,30 +140,6 @@ section{padding-block:clamp(3rem,7vw,5.5rem) 0}
 .xp .t a:hover{text-decoration-color:var(--c2);color:var(--c2)}
 .xp .p{font:400 .78rem var(--font-mono);color:var(--muted);text-align:right}
 
-/* filters -> deck tabs */
-.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
-.filters button{font:700 .85rem var(--font-body);background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:.45rem 1rem;cursor:pointer;transition:border-color .2s,box-shadow .2s}
-.filters button[aria-pressed="true"]{border-color:var(--c2);box-shadow:0 0 0 1px var(--c2),0 0 .9rem rgba(255,210,63,.25)}
-.deck-count{font:500 .72rem var(--font-mono);color:var(--muted);margin:0 0 1.5rem}
-
-/* project cards -> collectibles */
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));gap:1rem}
-.col{--mx:50%;--my:50%;--rare:var(--c2);display:flex;flex-direction:column;gap:.9rem;padding:1.25rem;border-radius:1.1rem;color:var(--fg);text-decoration:none;min-width:0;min-height:22rem;position:relative;background:var(--panel);border:1px solid var(--line);box-shadow:0 0 0 1px rgba(255,255,255,.02), inset 0 0 0 1px transparent, 0 0 0 2px transparent;transition:box-shadow .25s,transform .1s;transform:perspective(900px) rotateX(0deg) rotateY(0deg);will-change:transform}
-.col{box-shadow:0 0 0 2px color-mix(in srgb, var(--rare) 55%, transparent), 0 0 1.4rem -0.3rem color-mix(in srgb, var(--rare) 65%, transparent)}
-.col[data-g="hist"]{--rare:var(--c1)}
-.col[data-g="thriller"]{--rare:var(--c4)}
-.col[data-g="com"]{--rare:var(--c3)}
-.col[data-g="rom"]{--rare:var(--c6)}
-.col::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s;background:conic-gradient(from calc(var(--my,.5)*360deg) at var(--mx,50%) var(--my,50%), transparent 0%, rgba(255,255,255,.18) 8%, transparent 18%, transparent 100%)}
-.col:hover::after,.col:focus-visible::after{opacity:1}
-.col[hidden]{display:none}
-.col .num{font-family:var(--font-display);font-weight:900;font-size:2.6rem;line-height:.9;letter-spacing:-.04em;color:var(--rare)}
-.col .fmt{font:600 .68rem var(--font-hud);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.col h3{font-family:var(--font-display);font-weight:900;font-size:1.3rem;line-height:1.15;margin:0;text-transform:uppercase;text-wrap:balance;color:var(--fg)}
-.col p{margin:0;font-size:.96rem;line-height:1.5;flex:1;color:var(--muted)}
-.col .go{font-weight:700;font-size:.88rem;border-top:1px solid var(--line);padding-top:.7rem;color:var(--rare)}
-@media (hover:hover) and (pointer:fine){.col{transition:box-shadow .25s}}
-
 /* awards -> achievements */
 .aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
 .aw div{background:var(--panel);border-radius:1.1rem;padding:1.4rem;border:1px solid var(--line);border-top:3px solid var(--c2)}
@@ -228,14 +204,9 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:1px solid var(--line);padding-
   .avatar{width:5.5rem;height:5.5rem;font-size:1.8rem}
   .xp li{grid-template-columns:minmax(0,1fr);gap:.5rem}
   .xp .p{text-align:left}
-  .col{min-height:0}
-}
-@media (hover:none){
-  .col{transform:none!important}
-  .col::after{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .btn,.col,.index [role="menuitem"]{transition:none}
+  .btn,.index [role="menuitem"]{transition:none}
   .xp li{opacity:1;transform:none}
 }
 </style>
@@ -276,7 +247,7 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:1px solid var(--line);padding-
       <div class="roles"><span><span class="fr">Scénariste</span><span class="en">Screenwriter</span></span><span>Narrative Designer</span><span>Game Designer</span></div>
       <nav class="actions" aria-label="Menu principal">
         <a class="menu-item" href="#contact"><span class="ptr">▶</span><span class="fr">Me contacter</span><span class="en">Get in touch</span></a>
-        <a class="menu-item" href="#projets"><span class="ptr">▶</span><span class="fr">Voir les projets</span><span class="en">See projects</span></a>
+        <a class="menu-item" href="../projets.html"><span class="ptr">▶</span><span class="fr">Voir les projets</span><span class="en">See projects</span></a>
       </nav>
     </div>
     <div class="lanyard" id="heroBadge">
@@ -298,11 +269,10 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:1px solid var(--line);padding-
 
   <nav class="index" aria-label="Sommaire" id="mainMenu">
     <a role="menuitem" href="#experiences" tabindex="0"><small>01</small><span class="fr">Journal de quêtes</span><span class="en">Quest log</span><span class="ptr2">▶</span></a>
-    <a role="menuitem" href="#projets" tabindex="-1"><small>02</small><span class="fr">Projets</span><span class="en">Projects</span><span class="ptr2">▶</span></a>
-    <a role="menuitem" href="#awards" tabindex="-1"><small>03</small><span class="fr">Succès</span><span class="en">Achievements</span><span class="ptr2">▶</span></a>
-    <a role="menuitem" href="#parcours" tabindex="-1"><small>04</small><span class="fr">Parcours</span><span class="en">Background</span><span class="ptr2">▶</span></a>
-    <a role="menuitem" href="#confiance" tabindex="-1"><small>05</small><span class="fr">Références</span><span class="en">Credits</span><span class="ptr2">▶</span></a>
-    <a role="menuitem" href="#contact" tabindex="-1"><small>06</small>Contact<span class="ptr2">▶</span></a>
+    <a role="menuitem" href="#awards" tabindex="-1"><small>02</small><span class="fr">Succès</span><span class="en">Achievements</span><span class="ptr2">▶</span></a>
+    <a role="menuitem" href="#parcours" tabindex="-1"><small>03</small><span class="fr">Parcours</span><span class="en">Background</span><span class="ptr2">▶</span></a>
+    <a role="menuitem" href="#confiance" tabindex="-1"><small>04</small><span class="fr">Références</span><span class="en">Credits</span><span class="ptr2">▶</span></a>
+    <a role="menuitem" href="#contact" tabindex="-1"><small>05</small>Contact<span class="ptr2">▶</span></a>
   </nav>
 
   <section id="experiences">
@@ -334,65 +304,8 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:1px solid var(--line);padding-
     </ul>
   </section>
 
-  <section id="projets">
-    <div class="sh"><span class="n">02</span><h2><span class="fr">Projets séries et films</span><span class="en">Series and film projects</span></h2></div>
-    <p class="note"><span class="fr">Bibles et one-pagers. Chaque dossier est protégé par un mot de passe, disponible sur demande.</span><span class="en">Bibles and one-pagers. Each file is password protected, available on request.</span></p>
-    <div class="filters" role="group" aria-label="Filtrer par genre / Filter by genre">
-      <button type="button" data-f="all" aria-pressed="true"><span class="fr">Tous</span><span class="en">All</span></button>
-      <button type="button" data-f="hist" aria-pressed="false"><span class="fr">Historique</span><span class="en">Historical</span></button>
-      <button type="button" data-f="thriller" aria-pressed="false">Thriller</button>
-      <button type="button" data-f="com" aria-pressed="false"><span class="fr">Comédie</span><span class="en">Comedy</span></button>
-      <button type="button" data-f="rom" aria-pressed="false">Romance</button>
-    </div>
-    <p class="deck-count" id="deckCount" aria-live="polite"></p>
-    <div class="cols" id="cols">
-      <a class="col" data-g="hist" href="../projets/rose-bertin.html" target="_blank" rel="noopener">
-        <span class="num">01</span>
-        <span class="fmt"><span class="fr">Fiction historique · 6 × 50′</span><span class="en">Historical fiction · 6 × 50′</span></span>
-        <h3>Rose Bertin</h3>
-        <p><span class="fr">L’étoffe d’une liberté : au siècle des Lumières, la couturière de Marie-Antoinette rayonne sur l’Europe, une femme libre au cœur d’une monarchie qu’elle habille et qu’elle fragilise par son indépendance.</span><span class="en">The fabric of freedom: in the Age of Enlightenment, Marie-Antoinette’s dressmaker shines across Europe, a free woman at the heart of a monarchy she dresses and unsettles with her independence.</span></p>
-        <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-      </a>
-      <a class="col" data-g="thriller" href="../projets/modulor.html" target="_blank" rel="noopener">
-        <span class="num">02</span>
-        <span class="fmt"><span class="fr">Thriller psychologique · 4 × 56′</span><span class="en">Psychological thriller · 4 × 56′</span></span>
-        <h3>Modulor</h3>
-        <p><span class="fr">Quand on a un tueur pour voisin, le danger n’est pas à votre porte, il est de l’autre côté du mur.</span><span class="en">When your neighbour is a killer, the danger is not at your door, it is on the other side of the wall.</span></p>
-        <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-      </a>
-      <a class="col" data-g="com" href="../projets/faia-maire-courage.html" target="_blank" rel="noopener">
-        <span class="num">03</span>
-        <span class="fmt"><span class="fr">Comédie familiale · 6 × 26′</span><span class="en">Family comedy · 6 × 26′</span></span>
-        <h3>Maire courage</h3>
-        <p><span class="fr">Mère d’un seul ado, maire de mille grands enfants, dans un village du Sud, Jade se retrouve mairesse par intérim malgré elle.</span><span class="en">Mother of one teenager, mayor of a thousand grown-up kids, in a village in the South, Jade ends up acting mayor against her will.</span></p>
-        <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-      </a>
-      <a class="col" data-g="rom" href="../projets/ropes.html" target="_blank" rel="noopener">
-        <span class="num">04</span>
-        <span class="fmt"><span class="fr">Dark romance · 6 × 56′</span><span class="en">Dark romance · 6 × 56′</span></span>
-        <h3>Ropes</h3>
-        <p><span class="fr">De Mère Teresa à Madame Claude, Émilie infiltre un Paris secret de cordes et de désir pour retrouver son mari disparu.</span><span class="en">From Mother Teresa to Madame Claude, Émilie infiltrates a secret Paris of ropes and desire to find her missing husband.</span></p>
-        <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-      </a>
-      <a class="col" data-g="thriller" href="../projets/meurtres-a-cahors.html" target="_blank" rel="noopener">
-        <span class="num">05</span>
-        <span class="fmt"><span class="fr">Thriller · Téléfilm</span><span class="en">Thriller · TV movie</span></span>
-        <h3>Meurtres à Cahors</h3>
-        <p><span class="fr">Légende du diable du Pont Valentré, grandes familles du Lot et meurtre d’un historien amateur, collection « Meurtres à… ».</span><span class="en">The legend of the devil of the Pont Valentré, great families of the Lot and the murder of an amateur historian, part of the “Meurtres à…” collection.</span></p>
-        <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-      </a>
-      <a class="col" data-g="hist" href="../projets/elisabeth-de-miribel.html" target="_blank" rel="noopener">
-        <span class="num">06</span>
-        <span class="fmt"><span class="fr">Drame historique · 6 × 56′</span><span class="en">Historical drama · 6 × 56′</span></span>
-        <h3>Élisabeth de Miribel</h3>
-        <p><span class="fr">Le premier résistant était une femme. Résistance, diplomatie et lettres intimes à travers l’Europe et le monde.</span><span class="en">The first Resistance fighter was a woman. Resistance, diplomacy and intimate letters across Europe and the world.</span></p>
-        <span class="go"><span class="fr">Ouvrir le dossier</span><span class="en">Open the file</span> →</span>
-      </a>
-    </div>
-  </section>
-
   <section id="awards">
-    <div class="sh"><span class="n">03</span><h2><span class="fr">Succès débloqués</span><span class="en">Achievements unlocked</span></h2></div>
+    <div class="sh"><span class="n">02</span><h2><span class="fr">Succès débloqués</span><span class="en">Achievements unlocked</span></h2></div>
     <div class="aw">
       <div><span class="s"><span class="fr">Lauréat</span><span class="en">Winner</span></span><h3>Demain à l’aube</h3><p><span class="fr">Prix du meilleur film au concours du Téléthon du cinéma (Prod8, France 2).</span><span class="en">Best Film Award, Téléthon du cinéma competition (Prod8, France 2).</span></p></div>
       <div><span class="s"><span class="fr">Finaliste</span><span class="en">Finalist</span></span><h3><span class="fr">AKI, pilote Shortcom</span><span class="en">AKI, Shortcom pilot</span></h3><p><span class="fr">Concours Imagine TF1. Diffusion sur TF1+.</span><span class="en">Imagine TF1 competition. Broadcast on TF1+.</span></p></div>
@@ -405,7 +318,7 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:1px solid var(--line);padding-
   </section>
 
   <section id="parcours">
-    <div class="sh"><span class="n">04</span><h2><span class="fr">Parcours</span><span class="en">Background</span></h2></div>
+    <div class="sh"><span class="n">03</span><h2><span class="fr">Parcours</span><span class="en">Background</span></h2></div>
     <ul class="chips" style="margin-bottom:2.5rem">
       <li>Narrative Design</li><li>Game Design</li><li>Screenwriting</li><li>UE5</li><li>Blueprint</li><li>UI/UX</li>
     </ul>
@@ -434,7 +347,7 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:1px solid var(--line);padding-
   </section>
 
   <section id="confiance">
-    <div class="sh"><span class="n">05</span><h2><span class="fr">Ils m’ont fait confiance</span><span class="en">They trusted me</span></h2></div>
+    <div class="sh"><span class="n">04</span><h2><span class="fr">Ils m’ont fait confiance</span><span class="en">They trusted me</span></h2></div>
     <ul class="chips trust">
       <li>France 2</li>
       <li>Les Schtroumpfs</li>
@@ -455,7 +368,7 @@ footer{margin-top:clamp(3rem,7vw,5rem);border-top:1px solid var(--line);padding-
   </section>
 
   <section id="contact">
-    <div class="sh"><span class="n">06</span><h2>Contact</h2></div>
+    <div class="sh"><span class="n">05</span><h2>Contact</h2></div>
     <div class="ct">
       <div class="box">
         <h3>Email</h3>
@@ -675,31 +588,6 @@ try{
     if(saved==='en'){setLang('en');}
   }
 
-  /* ---------- filters -> deck tabs ---------- */
-  function initFilters(){
-    var fb=document.querySelectorAll('.filters button'), cards=document.querySelectorAll('#cols .col');
-    var countEl = document.getElementById('deckCount');
-    function announce(n){
-      if(!countEl) return;
-      var isEn = root.getAttribute('data-lang')==='en';
-      countEl.textContent = isEn ? (n+(n===1?' card shown':' cards shown')) : (n+(n===1?' carte affichée':' cartes affichées'));
-    }
-    fb.forEach(function(b){
-      b.addEventListener('click',function(){
-        var f=b.getAttribute('data-f');
-        fb.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
-        var n=0;
-        cards.forEach(function(c){
-          var show=f==='all'||c.getAttribute('data-g')===f;
-          c.hidden=!show;
-          if(show){n++;c.querySelector('.num').textContent=(n<10?'0':'')+n;}
-        });
-        announce(n);
-      });
-    });
-    announce(cards.length);
-  }
-
   /* ---------- copy to clipboard (identical logic to index.html) ---------- */
   function initCopy(){
     document.querySelectorAll('.copy').forEach(function(btn){
@@ -806,25 +694,6 @@ try{
     });
   }
 
-  /* ---------- card tilt + holographic reflect ---------- */
-  function initCards(){
-    var isTouch = window.matchMedia('(hover:none)').matches;
-    if(isTouch || noMotion) return;
-    document.querySelectorAll('.col').forEach(function(card){
-      card.addEventListener('mousemove', function(e){
-        var r = card.getBoundingClientRect();
-        var px = (e.clientX - r.left)/r.width, py = (e.clientY - r.top)/r.height;
-        card.style.setProperty('--mx', (px*100)+'%');
-        card.style.setProperty('--my', (py*100)+'%');
-        var rx = (py-0.5) * -10, ry = (px-0.5) * 10;
-        card.style.transform = 'perspective(900px) rotateX('+rx+'deg) rotateY('+ry+'deg) translateY(-4px)';
-      });
-      card.addEventListener('mouseleave', function(){
-        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
-      });
-    });
-  }
-
   /* ---------- quest log reveal on scroll ---------- */
   function initQuestLog(){
     if(!hasGsap || noMotion){
@@ -925,32 +794,6 @@ try{
     }
   }
 
-  /* ---------- loading transition before opening a project ---------- */
-  function initLoader(){
-    var loader = document.getElementById('loader');
-    var fill = document.getElementById('loaderBarFill');
-    var tip = document.getElementById('loaderTip');
-    var tips = [
-      { fr:'Astuce : chaque bible est protégée par un mot de passe, disponible sur demande.', en:'Tip: each file is password protected, available on request.' }
-    ];
-    document.querySelectorAll('#cols a.col').forEach(function(a){
-      a.addEventListener('click', function(e){
-        if(noMotion || !hasGsap) return; /* direct navigation, new tab anyway via target=_blank */
-        var href = a.getAttribute('href');
-        if(a.target === '_blank') return; /* opens in new tab, let it be; show a light flash instead */
-        e.preventDefault();
-        var isEn = root.getAttribute('data-lang')==='en';
-        var t = tips[0];
-        tip.textContent = isEn ? t.en : t.fr;
-        loader.classList.add('active');
-        gsap.fromTo(loader, {opacity:0}, {opacity:1, duration:.15});
-        gsap.fromTo(fill, {width:'0%'}, {width:'100%', duration:.6, ease:'power1.inOut', onComplete:function(){
-          location.href = href;
-        }});
-      });
-    });
-  }
-
   /* ---------- Lenis smooth scroll ---------- */
   function initLenis(){
     if(noMotion || typeof Lenis === 'undefined') return;
@@ -967,13 +810,10 @@ try{
 
   function boot(){
     initLang();
-    initFilters();
     initCopy();
     initMenu();
-    initCards();
     initHUD();
     initToasts();
-    initLoader();
     if(hasGsap && window.matchMedia){
       gsap.matchMedia().add({
         isReduced: '(prefers-reduced-motion: reduce)',
