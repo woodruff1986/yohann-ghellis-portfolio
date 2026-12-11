@@ -302,7 +302,6 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
 .listing i{font-style:normal}
 .listing .nt,html.night .listing .jr{display:none}
 html.night .listing .nt{display:inline}
-.prn img{position:absolute;left:23.07%;top:52.08%;width:21.5%;height:auto;max-width:none}
 
 /* la lampe chaude du plateau, et la nuit */
 .lampe img{position:absolute;left:47.92%;top:43.06%;width:13.28%;height:auto;max-width:none}
@@ -363,7 +362,6 @@ html.night [data-room="mer"] .hang b{background:#e9edf1;color:#101c33}
 .fiche i:first-child{margin-top:1.55rem;width:46%}
 .fiche i:nth-child(3){width:62%}
 .fiche::after{content:"";position:absolute;left:7%;right:9%;top:57%;height:2px;border-radius:2px;background:#b3361f;opacity:.75;transform:rotate(-11deg)}
-.fiche .postit{right:-.6rem;bottom:-1.1rem;--pw:4.5rem;--rot:-6deg;z-index:1}
 
 /* les formations rangées dans un classeur à tiroirs */
 .acc{border:0;display:grid;gap:.5rem;padding:.55rem;border-radius:5px;background:linear-gradient(#c4cbc5,#aeb6b0);box-shadow:inset 0 0 0 1px rgba(16,28,51,.28),inset 0 2px 0 rgba(255,255,255,.55),0 20px 30px -22px rgba(16,28,51,.65)}
@@ -525,7 +523,6 @@ html.night [data-room="mer"] .hang b{background:#e9edf1;color:#101c33}
 }
 /* Portrait : le cadre 16:9 déborde largement, on recentre les avant-plans */
 @media (max-aspect-ratio:4/5){
-  .prn{display:none}
   .sign .t .w{display:block}
   [data-room="plateau"] .sign{--fs:15.5vw;--sx:50%;--sy:39.5%}
   [data-room="couloir"] .sign{--fs:8.6vw}
