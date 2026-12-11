@@ -3,6 +3,7 @@
    de contenu sont des cloisons qui glissent par-dessus. */
 
 @font-face{font-family:"Archivo";src:url(fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Caveat";src:url(fonts/caveat-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(fonts/plex-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(fonts/plex-mono-500.woff2) format("woff2");font-weight:500;font-display:swap}
 
@@ -193,7 +194,10 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
 .pass{position:relative;display:block}
 .pass .slot{position:absolute;top:5.5%;left:50%;width:30%;height:3.4%;margin-left:-15%;border-radius:99px;background:rgba(16,28,51,.28);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
 .pass .clip{position:absolute;left:50%;top:-16px;width:16px;height:34px;margin-left:-8px;border-radius:3px;background:linear-gradient(90deg,#9aa39e,#dfe4e0 45%,#8d9792);box-shadow:0 1px 2px rgba(16,28,51,.35)}
-.tag-hint{position:absolute;left:50%;top:calc(var(--cord) + var(--w)*1.42 + 44px);transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+/* post-it "Clique ici !" collé à côté des objets cliquables du décor */
+.postit{position:absolute;width:var(--pw,5rem);height:var(--pw,5rem);display:grid;place-items:center;text-align:center;padding:.12em .2em 0;background:linear-gradient(176deg,#fcec86,#f6df5c 62%,#edd24c);color:#1b2a4d;font-family:"Caveat","Segoe Print","Bradley Hand",cursive;font-weight:700;font-size:calc(var(--pw,5rem)*.3);line-height:.92;transform:rotate(var(--rot,-5deg));box-shadow:0 1px 1px rgba(16,28,51,.2),0 .55em .7em -.42em rgba(16,28,51,.6);border-radius:1px 1px 2px 30%/1px 1px 2px 9%;pointer-events:none}
+.postit::before{content:"";position:absolute;inset:0 0 auto 0;height:20%;background:rgba(120,95,0,.06)}
+.tag-note{right:calc(100% + 1.7rem);top:calc(var(--cord) + 2.6rem);--pw:5.2rem}
 .tag-dialog{--w:min(340px,84vw,54vh);--w:min(340px,84vw,54svh);width:var(--w);max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;overflow:visible;perspective:1500px;color:var(--encre)}
 .tag-dialog::backdrop{background:rgba(13,24,46,.66);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .tag-dialog[open]::backdrop{animation:tagfade .45s both}
@@ -292,7 +296,7 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
   .intro{grid-template-columns:1fr}
   .tag-space{display:none}
   .tag{--w:128px;--cord:44px;right:auto;left:calc(var(--gut) + 1rem)}
-  .tag-hint{left:calc(100% + 1.4rem);top:calc(var(--cord) + 70px);transform:none}
+  .tag-note{right:auto;left:calc(100% + 1.5rem);top:calc(var(--cord) + 2.2rem);--pw:4.6rem;--rot:5deg}
   #intro .intro{padding-top:calc(44px + 128px*1.42 + 60px - clamp(4.5rem,10vw,8.5rem) + 2.2rem)}
   .group,.two,.aw .first{grid-template-columns:1fr}
   .group>header{position:static}
