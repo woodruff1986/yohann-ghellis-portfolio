@@ -94,7 +94,7 @@ main.swap{opacity:0}
 /* 4. la salle de formation : on descend l'allée vers l'écran */
 [data-room="formation"]{--vy:42%}
 [data-room="formation"] .scene,[data-room="formation"] .sign{--s:calc(1.05 + .4*var(--p));--k:.2}
-[data-room="formation"] .sign{--fs:3.6cqw;--sy:40.5%}
+[data-room="formation"] .sign{--fs:3.6cqw;--sy:37.3%}
 html[data-lang="en"] [data-room="formation"] .sign{--fs:2.85cqw}
 [data-room="formation"] .mid{--s:calc(1 + .8*var(--p));--ty:calc(2% + 4%*var(--p));--k:.8}
 [data-room="formation"] .near{--s:calc(1.05 + 1.5*var(--p));--tx:calc(4% + 16%*var(--p));--ty:4%;--k:1.7}
@@ -222,11 +222,6 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
 .tag-close:hover{background:#f1f4ef;color:var(--encre)}
 .tag-close:focus-visible{outline-color:var(--laiton)}
 
-.dir{margin-top:clamp(3.5rem,8vw,6rem);border-top:1.5px solid var(--encre)}
-.dir a{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:1.05rem .2rem;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .35s var(--out),background .25s}
-.dir a:hover{padding-left:1.1rem;padding-right:1.1rem;background:#f8faf6}
-.dir b{font-weight:600;font-stretch:122%;font-size:clamp(1.35rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.1}
-.dir span.n{font-family:var(--mono);font-size:.84rem;color:var(--muted);white-space:nowrap}
 
 /* Registre des expériences */
 .group{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:1.5rem clamp(1.5rem,4vw,3rem)}
@@ -290,8 +285,219 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
 
 @view-transition{navigation:auto}
 
+/* Décor narratif : l'écriture fuit par un détail dans chaque pièce ----------- */
+/* signalétique suspendue : un service par pièce */
+.hang{position:absolute;z-index:2;left:var(--gut);top:4.5rem;display:flex;align-items:stretch;max-width:calc(100% - 2*var(--gut));background:#f6f7f3;color:var(--encre);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(16,28,51,.16),0 10px 18px -10px rgba(16,28,51,.55);font-weight:600;font-stretch:112%;font-size:.82rem;line-height:1.2;transition:opacity .5s .9s}
+.hang::before,.hang::after{content:"";position:absolute;bottom:100%;left:1.05rem;width:1.5px;height:4.5rem;background:linear-gradient(90deg,#6f7a75,#b9c2bd)}
+.hang::after{left:auto;right:1.05rem}
+.hang b{display:grid;place-items:center;min-width:2.1rem;padding:0 .55rem;background:var(--encre);color:#f6f7f3;font:500 .78rem var(--mono);border-radius:2px 0 0 2px}
+.hang span{padding:.5rem .8rem .52rem}
+.cover .stage:not(.lit) .hang{opacity:0}
+
+/* le listing : une page de scénario drapée sur chaque cloison */
+.listing{position:absolute;z-index:2;left:var(--gut);top:-5px;width:min(22.5rem,54vw);min-height:3.3rem;padding:.55rem 1.5rem 0;color:#1b2a4d;font:500 .73rem/1.1rem var(--mono);letter-spacing:.01em;
+  background:linear-gradient(rgba(16,28,51,.16),rgba(16,28,51,0) 15px),radial-gradient(circle,rgba(16,28,51,.4) 0 2.1px,transparent 2.7px) left .3rem top .2rem/.62rem 1.1rem repeat-y,radial-gradient(circle,rgba(16,28,51,.4) 0 2.1px,transparent 2.7px) right .3rem top .2rem/.62rem 1.1rem repeat-y,repeating-linear-gradient(#fcfdf9 0 1.1rem,#e3efe2 1.1rem 2.2rem);
+  box-shadow:0 12px 18px -12px rgba(16,28,51,.55),inset 0 -1px 0 rgba(16,28,51,.14);transform:rotate(.7deg);transform-origin:0 0}
+.listing b{float:left;margin-right:.9em;font-weight:500;opacity:.55}
+.listing i{font-style:normal}
+.listing .nt,html.night .listing .jr{display:none}
+html.night .listing .nt{display:inline}
+.prn img{position:absolute;left:23.07%;top:52.08%;width:21.5%;height:auto;max-width:none}
+
+/* la lampe chaude du plateau, et la nuit */
+.lampe img{position:absolute;left:47.92%;top:43.06%;width:13.28%;height:auto;max-width:none}
+.halo{opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse 7.5% 11% at 54.3% 49.6%,rgba(255,184,92,.5),rgba(255,160,64,.16) 48%,rgba(255,160,64,0) 78%)}
+html.night [data-room="mer"] img.scene{filter:brightness(.3) saturate(.7) contrast(1.06)}
+html.night [data-room="mer"] .fx{display:none}
+html.night [data-room="mer"],html.night [data-room="mer"] .stage{background:#090e13}
+html.night [data-room="mer"] .halo{opacity:1}
+html.night [data-room="mer"] .stage::after{background:linear-gradient(rgba(6,11,18,.72),rgba(6,11,18,0))}
+html.night [data-room="mer"] .hang{background:#1b2531;color:#e9edf1;box-shadow:inset 0 0 0 1px rgba(233,237,241,.2)}
+html.night [data-room="mer"] .hang b{background:#e9edf1;color:#101c33}
+
+/* la porte du fond du couloir : une lumière qui n'est pas celle du bureau */
+.leak{mix-blend-mode:multiply}
+.lk{position:absolute;left:41.67%;top:40.74%;width:16.67%;height:34.26%;color:#ffa63d;opacity:.9;filter:blur(.16cqw);animation:lk-col 30s step-end infinite,lk-op 30s linear infinite;animation-play-state:paused}
+.room.on .lk{animation-play-state:running}
+.lk i{position:absolute;inset:0}
+.lk .h{background:radial-gradient(ellipse 40% 30% at 47.2% 29%,currentColor 22%,transparent)}
+.lk .s{clip-path:polygon(42.5% 36%,52% 36%,66% 96%,24% 96%);background:linear-gradient(currentColor,transparent 96%);opacity:.8}
+.lk .g{display:none}
+.fx .pd{fill:#16263f}
+.fx .pg{fill:#fffdf4}
+@keyframes lk-col{0%{color:#ffa63d}39%{color:#4f86ff}40.00%{color:#4f86ff}41.67%{color:#ff5a4d}43.33%{color:#4f86ff}45.00%{color:#ff5a4d}46.67%{color:#4f86ff}48.34%{color:#ff5a4d}50.00%{color:#4f86ff}51.67%{color:#ff5a4d}53.34%{color:#4f86ff}55.00%{color:#ff5a4d}56.67%{color:#4f86ff}58.34%{color:#ff5a4d}61%{color:#9fd0ff}96%{color:#ffa63d}}
+@keyframes lk-op{0%{opacity:0}5%{opacity:.95}14%{opacity:.78}22%{opacity:.95}30%{opacity:.84}33.3%,40%{opacity:0}40.6%,59.4%{opacity:.95}60%,68%{opacity:0}69%{opacity:.85}71%{opacity:.45}71.4%{opacity:.9}74%{opacity:.85}74.3%{opacity:.35}75%{opacity:.85}79%{opacity:.9}79.3%{opacity:.5}80%{opacity:.9}86%{opacity:.85}86.3%{opacity:.4}87%{opacity:.9}92%{opacity:.85}93.4%,100%{opacity:0}}
+
+/* la courbe projetée en salle de formation : une tension dramatique */
+.chart{mix-blend-mode:multiply}
+.chart path,.chart circle{fill:none}
+.chart .ax path{stroke:#101c33;stroke-width:4;opacity:.5}
+.chart .ax .act{stroke-width:3;stroke-dasharray:9 13;opacity:.28}
+.chart .cv{stroke:var(--cobalt);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.chart .pin{opacity:0}
+.chart .pin circle{stroke:#b3361f;stroke-width:4}
+.chart .pin .d{fill:#b3361f;stroke:none}
+.chart text{font:500 30px var(--mono);fill:#101c33;opacity:.68}
+.chart .cl{fill:#b3361f;opacity:1}
+.room.on .chart .cv{stroke-dashoffset:0;transition:stroke-dashoffset 2.6s cubic-bezier(.45,0,.2,1) .6s}
+.room.on .chart .pin{opacity:1;transition:opacity .4s 3.1s}
+.no-js .chart .cv{stroke-dashoffset:0}.no-js .chart .pin{opacity:1}
+
+/* le sommaire en séquencier : des fiches bristol épinglées sur la cloison */
+.dir{margin-top:clamp(3.5rem,8vw,6rem);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.7rem 1.1rem}
+.dir a,.fiche{position:relative;display:flex;flex-direction:column;gap:.28rem;min-height:8.9rem;padding:1.55rem .85rem .85rem;border-radius:2px;text-decoration:none;color:var(--encre);
+  background:linear-gradient(rgba(179,54,31,.4),rgba(179,54,31,.4)) 0 2.95rem/100% 1.5px no-repeat,repeating-linear-gradient(rgba(36,80,192,0) 0 1.3rem,rgba(36,80,192,.14) 1.3rem calc(1.3rem + 1px)) 0 3rem/100% calc(100% - 3rem) no-repeat,#fbfaf2;
+  box-shadow:0 1px 0 rgba(16,28,51,.14),0 14px 18px -13px rgba(16,28,51,.55);transform:rotate(var(--r,0deg));transition:transform .35s var(--out),box-shadow .35s}
+.dir a::before,.fiche::before{content:"";position:absolute;left:50%;top:.42rem;width:.74rem;height:.74rem;margin-left:-.37rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--pa,#ff8d7c),var(--pb,#c8321f) 60%,var(--pc,#8f1f12));box-shadow:0 3px 3px -1px rgba(16,28,51,.5)}
+.dir a:nth-child(1){--r:-1.3deg}
+.dir a:nth-child(2){--r:.9deg;--pa:#8fb0ff;--pb:#2450c0;--pc:#16327c;margin-top:.45rem}
+.dir a:nth-child(3){--r:-.5deg;--pa:#f6e2a4;--pb:#cfa544;--pc:#8a6a1f}
+.dir a:nth-child(4){--r:1.4deg;margin-top:.3rem}
+.dir a:nth-child(5){--r:-.9deg;--pa:#8fb0ff;--pb:#2450c0;--pc:#16327c}
+.dir a:hover,.dir a:focus-visible{transform:rotate(0deg) translateY(-5px);box-shadow:0 1px 0 rgba(16,28,51,.14),0 22px 22px -14px rgba(16,28,51,.55)}
+.dir small{font:500 .7rem/1.3 var(--mono);color:var(--muted)}
+.dir b{font-weight:600;font-stretch:118%;font-size:clamp(1.02rem,1.5vw,1.3rem);letter-spacing:-.015em;line-height:1.14;margin-top:.5rem}
+.dir span.n{font-family:var(--mono);font-size:.74rem;line-height:1.3;color:var(--muted)}
+.fiche{--r:2.3deg;margin-top:.6rem}
+.fiche i{display:block;height:.5rem;margin-top:.62rem;border-radius:2px;background:rgba(16,28,51,.15);width:78%}
+.fiche i:first-child{margin-top:1.55rem;width:46%}
+.fiche i:nth-child(3){width:62%}
+.fiche::after{content:"";position:absolute;left:7%;right:9%;top:57%;height:2px;border-radius:2px;background:#b3361f;opacity:.75;transform:rotate(-11deg)}
+.fiche .postit{right:-.6rem;bottom:-1.1rem;--pw:4.5rem;--rot:-6deg;z-index:1}
+
+/* les formations rangées dans un classeur à tiroirs */
+.acc{border:0;display:grid;gap:.5rem;padding:.55rem;border-radius:5px;background:linear-gradient(#c4cbc5,#aeb6b0);box-shadow:inset 0 0 0 1px rgba(16,28,51,.28),inset 0 2px 0 rgba(255,255,255,.55),0 20px 30px -22px rgba(16,28,51,.65)}
+.acc details{border:0;border-radius:3px;background:linear-gradient(#eaede8,#dadfd9);box-shadow:inset 0 0 0 1px rgba(16,28,51,.24),inset 0 1.5px 0 #fff}
+.acc summary{padding:.85rem 1rem;font-size:1.06rem}
+.acc summary:hover{padding-left:1rem}
+.acc summary>span{padding:.42rem .85rem .45rem;background:#fbfaf2;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(16,28,51,.3),0 0 0 3px #bcc4bd,0 0 0 4px rgba(16,28,51,.32)}
+.acc summary::after{width:3.5rem;height:.82rem;border-radius:.41rem;background:linear-gradient(#f6f8f5,#a3aca6 48%,#6f7a75);box-shadow:inset 0 0 0 1px rgba(16,28,51,.32),0 3px 4px -1px rgba(16,28,51,.5);transition:transform .3s var(--out),box-shadow .3s}
+.acc summary:hover::after{transform:translateY(2px)}
+.acc details[open] summary::after{transform:translateY(3px);box-shadow:inset 0 0 0 1px rgba(16,28,51,.32),0 7px 7px -2px rgba(16,28,51,.5)}
+.acc ul{margin:0 .6rem .65rem;padding:.55rem 1rem .8rem;background:#fbfaf2;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(16,28,51,.14),0 1px 0 #fff}
+.acc .deco{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.1rem}
+.acc .deco>span{position:relative;display:flex;align-items:center;height:2.7rem;padding:0 .8rem;border-radius:3px;background:linear-gradient(#e2e6e0,#d1d7d0);box-shadow:inset 0 0 0 1px rgba(16,28,51,.22),inset 0 1.5px 0 rgba(255,255,255,.8)}
+.acc .deco em{font:700 1.08rem/1 "Caveat","Segoe Print","Bradley Hand",cursive;color:#1b2a4d;background:#fbfaf2;padding:.2rem .6rem .16rem;box-shadow:inset 0 0 0 1px rgba(16,28,51,.25);transform:rotate(-1.4deg);white-space:nowrap}
+.acc .deco .open{transform:translateY(4px);box-shadow:inset 0 0 0 1px rgba(16,28,51,.22),inset 0 1.5px 0 rgba(255,255,255,.8),0 -5px 0 -1px #8d9792}
+.acc .deco .open::before{content:"";position:absolute;right:13%;top:-.95rem;width:30%;height:.78rem;background:linear-gradient(#fff,#f1f2ec);box-shadow:inset 0 0 0 1px rgba(16,28,51,.18);transform:rotate(-2.5deg)}
+
+/* la salle de réunion derrière le verre dépoli */
+.glass{margin-bottom:clamp(2.4rem,5.5vw,4rem)}
+/* ===== .glass : cloison vitree, salle de reunion derriere le verre depoli ===== */
+.glass{position:relative;display:block;width:100%;height:clamp(118px,17vw,190px);overflow:hidden;border-radius:0;box-sizing:border-box;isolation:isolate;background:#e2eae1}
+.glass *{box-sizing:border-box}
+.glass__room{position:absolute;inset:0;background:linear-gradient(180deg,#f4f7f2 0%,#e3ebe2 45%,#cfdccf 100%)}
+.glass__svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
+.glass__blur{filter:blur(6px)}
+.glass__people{opacity:.7}
+.glass__ink{fill:#1d3a2a}
+.glass__line{fill:none;stroke:#1d3a2a;stroke-linecap:round;stroke-linejoin:round}
+.glass__table-front{fill:#c6d4c7}
+.glass__table-top{fill:#1d3a2a;opacity:.72}
+
+/* verre sable : voile laiteux, lueur centrale, grain, reflet diagonal */
+.glass__pane{position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(112deg,transparent 0,transparent 33%,rgba(255,255,255,.2) 39%,rgba(255,255,255,.03) 46%,transparent 51%,transparent 68%,rgba(255,255,255,.1) 72%,transparent 77%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0,rgba(255,255,255,.05) 1px,transparent 1px,transparent 3px),
+    repeating-linear-gradient(90deg,rgba(40,70,50,.03) 0,rgba(40,70,50,.03) 1px,transparent 1px,transparent 2px),
+    radial-gradient(ellipse 42% 90% at 50% 52%,rgba(255,255,255,.5),rgba(255,255,255,0) 72%),
+    linear-gradient(180deg,rgba(244,247,242,.28),rgba(207,220,207,.28));
+  box-shadow:inset 0 10px 12px -10px rgba(20,40,28,.22),inset 0 -10px 12px -10px rgba(20,40,28,.18)}
+
+/* cadre aluminium + montants */
+.glass__bar{position:absolute;left:0;right:0;height:5px;background:linear-gradient(180deg,#c9cfc8,#eef1ec);z-index:2}
+.glass__bar--top{top:0;box-shadow:0 1px 2px rgba(30,50,40,.18)}
+.glass__bar--bottom{bottom:0;height:6px;box-shadow:0 -1px 2px rgba(30,50,40,.15)}
+.glass__mullion{position:absolute;top:5px;bottom:6px;width:6px;transform:translateX(-50%);z-index:2;
+  background:linear-gradient(90deg,#c9cfc8,#eef1ec 55%,#c9cfc8);box-shadow:0 0 3px rgba(30,50,40,.16)}
+.glass__mullion--1{left:25%}
+.glass__mullion--2{left:50%}
+.glass__mullion--3{left:75%}
+
+/* animation : tout en transform/opacity, boucle de 16 s */
+.glass__m{transform-box:view-box;animation-duration:16s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.45,0,.25,1)}
+.glass__a-lean{transform-origin:415px 195px;animation-name:glass-a-lean}
+.glass__a-arm{transform-origin:434px 128px;animation-name:glass-a-arm;animation-timing-function:cubic-bezier(.2,.7,.25,1)}
+.glass__b-body{transform-origin:585px 195px;animation-name:glass-b-body}
+.glass__b-up{transform-origin:566px 128px;animation-name:glass-b-up}
+.glass__b-fore{transform-origin:540px 150px;animation-name:glass-b-fore}
+.glass__c{animation-name:glass-c;animation-timing-function:linear}
+.glass__c-bob{animation-name:glass-c-bob;animation-timing-function:ease-in-out}
+.glass__c-leg1{transform-origin:722px 150px;animation-name:glass-c-leg1;animation-timing-function:ease-in-out}
+.glass__c-leg2{transform-origin:748px 150px;animation-name:glass-c-leg2;animation-timing-function:ease-in-out}
+
+@keyframes glass-a-lean{
+  0%,15.6%{transform:translateX(0) rotate(0)}
+  21.9%,40.9%{transform:translateX(7px) rotate(9deg)}
+  44.4%,82.5%{transform:translateX(-12px) rotate(-8deg)}
+  91.25%,100%{transform:translateX(0) rotate(0)}
+}
+@keyframes glass-a-arm{
+  0%,21.9%{transform:rotate(0)}
+  24%{transform:rotate(-35deg)}
+  26.5%{transform:rotate(-12deg)}
+  28.5%{transform:rotate(-42deg)}
+  31.5%{transform:rotate(-18deg)}
+  33.5%{transform:rotate(-48deg)}
+  36.3%,40.9%{transform:rotate(-30deg)}
+  44.4%,82.5%{transform:rotate(18deg)}
+  91.25%,100%{transform:rotate(0)}
+}
+@keyframes glass-b-body{
+  0%,38.75%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(.1,.8,.2,1)}
+  40.9%,68%{transform:translateY(-32px) rotate(-5deg)}
+  83.75%,100%{transform:translateY(0) rotate(0)}
+}
+@keyframes glass-b-up{
+  0%,40%{transform:rotate(0)}
+  43.5%,68%{transform:rotate(40deg)}
+  80%,100%{transform:rotate(0)}
+}
+@keyframes glass-b-fore{
+  0%,40%{transform:rotate(0)}
+  43.5%,68%{transform:rotate(-40deg)}
+  80%,100%{transform:rotate(0)}
+}
+@keyframes glass-c{
+  0%,53.75%{transform:translateX(270px);opacity:0;animation-timing-function:cubic-bezier(.15,.6,.35,1)}
+  55%{opacity:1}
+  63.75%,82.5%{transform:translateX(0);opacity:1;animation-timing-function:cubic-bezier(.5,0,.85,.5)}
+  90%{opacity:1}
+  92.5%,100%{transform:translateX(270px);opacity:0}
+}
+@keyframes glass-c-bob{
+  0%,53.75%,58.75%,63.75%,82.5%,87.5%,92.5%,100%{transform:translateY(0)}
+  56.25%,61.25%,85%,90%{transform:translateY(-3px)}
+}
+@keyframes glass-c-leg1{
+  0%,53.75%,58.75%,63.75%,82.5%,87.5%,92.5%,100%{transform:rotate(0)}
+  56.25%,85%{transform:rotate(14deg)}
+  61.25%,90%{transform:rotate(-14deg)}
+}
+@keyframes glass-c-leg2{
+  0%,53.75%,58.75%,63.75%,82.5%,87.5%,92.5%,100%{transform:rotate(0)}
+  56.25%,85%{transform:rotate(-14deg)}
+  61.25%,90%{transform:rotate(14deg)}
+}
+
+@media (max-width:599px){
+  .glass__mullion--1,.glass__mullion--3{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .glass .glass__m{animation:none}
+  .glass .glass__a-lean{transform:translateX(-12px) rotate(-8deg)}
+  .glass .glass__a-arm{transform:rotate(18deg)}
+  .glass .glass__b-body{transform:translateY(-32px) rotate(-5deg)}
+  .glass .glass__b-up{transform:rotate(40deg)}
+  .glass .glass__b-fore{transform:rotate(-40deg)}
+  .glass .glass__c{opacity:0;transform:translateX(270px)}
+}
+
 /* Formats étroits ---------------------------------------------------------- */
 @media (max-width:900px){
+  .listing{left:auto;right:var(--gut);transform:rotate(-.7deg);transform-origin:100% 0}
+  .dir{grid-template-columns:repeat(3,minmax(0,1fr))}
   .panel{background-size:calc(100%/3) 100%}
   .intro{grid-template-columns:1fr}
   .tag-space{display:none}
@@ -304,6 +510,10 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
   .ct{grid-template-columns:1fr}
 }
 @media (max-width:600px){
+  .dir{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem .9rem}
+  .dir a,.fiche{min-height:8.2rem}
+  .hang{font-size:.76rem}
+  .listing{font-size:.66rem}
   body{font-size:1rem}
   .bar nav a.opt{display:none}
   .aw{grid-template-columns:1fr}
@@ -315,6 +525,7 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
 }
 /* Portrait : le cadre 16:9 déborde largement, on recentre les avant-plans */
 @media (max-aspect-ratio:4/5){
+  .prn{display:none}
   .sign .t .w{display:block}
   [data-room="plateau"] .sign{--fs:15.5vw;--sx:50%;--sy:39.5%}
   [data-room="couloir"] .sign{--fs:8.6vw}

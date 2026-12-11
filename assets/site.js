@@ -5,6 +5,12 @@
   var q = new URLSearchParams(location.search);
   var shot = q.get('screenshot') === '1';
   var reduced = q.get('motion') === 'off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* Le soir, le plateau de box est éteint : il ne reste qu'une lampe (?night=1 ou 0 pour forcer) */
+  var nq = q.get('night'), hr = new Date().getHours();
+  if (nq === '1' || (nq !== '0' && (hr >= 20 || hr < 7))) {
+    document.documentElement.classList.add('night');
+    var rmer = document.querySelector('.room[data-room="mer"]'); if (rmer) rmer.setAttribute('data-tone', 'light');
+  }
   var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
 
