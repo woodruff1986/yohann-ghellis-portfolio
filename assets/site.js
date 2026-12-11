@@ -17,9 +17,9 @@
   }
   function setLang(l) {
     try { localStorage.setItem('yg-lang', l); } catch (e) {}
-    if (reduced || !main) { applyLang(l); measure(); return; }
+    if (reduced || !main) { applyLang(l); measure(); langHooks.forEach(function (f) { f(); }); return; }
     main.classList.add('swap');
-    setTimeout(function () { applyLang(l); main.classList.remove('swap'); measure(); }, 180);
+    setTimeout(function () { applyLang(l); main.classList.remove('swap'); measure(); langHooks.forEach(function (f) { f(); }); }, 180);
   }
   if (bFr) {
     bFr.addEventListener('click', function () { setLang('fr'); });
@@ -46,7 +46,7 @@
   var bar = document.getElementById('bar');
   var tones = [].slice.call(document.querySelectorAll('main .room, main .panel'));
   var rooms = [].slice.call(document.querySelectorAll('.room')).map(function (el, i) {
-    return { el: el, frame: el.querySelector('.frame'), first: i === 0, p: 0, t: 0, on: false, loaded: i === 0 };
+    return { el: el, id: el.getAttribute('data-room'), frame: el.querySelector('.frame'), first: i === 0, p: 0, t: 0, on: false, loaded: i === 0, hook: null };
   });
   var vh = innerHeight, mx = 0, my = 0, mxT = 0, myT = 0, raf = 0, lastY = window.scrollY || 0, onScrollDelta = null;
 
@@ -98,12 +98,17 @@
       r.p += (r.t - r.p) * k;
       if (Math.abs(r.t - r.p) > 0.0004) moving = true; else r.p = r.t;
       r.frame.style.setProperty('--p', r.p.toFixed(4));
+      if (r.hook) r.hook(r.p);
       r.frame.style.setProperty('--mx', mx.toFixed(3));
       r.frame.style.setProperty('--my', my.toFixed(3));
     }
     if (moving) tick();
   }
   function tick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function room(id) { for (var i = 0; i < rooms.length; i++) if (rooms[i].id === id) return rooms[i]; return null; }
+  // texte visible d'un élément bilingue, dans la langue courante
+  function lt(el) { var c = el.cloneNode(true), en = root.getAttribute('data-lang') === 'en'; [].forEach.call(c.querySelectorAll(en ? '.fr' : '.en'), function (n) { n.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); }
+  var langHooks = [];
 
   addEventListener('scroll', measure, { passive: true });
   addEventListener('resize', measure, { passive: true });
@@ -149,8 +154,8 @@
       var s = card.getBoundingClientRect(), f = flip.getBoundingClientRect();
       var dx = s.left + s.width / 2 - (f.left + f.width / 2), dy = s.top + s.height / 2 - (f.top + f.height / 2), sc = card.offsetWidth / f.width;
       return [
-        { transform: T(dx, dy, sc, a + b, -180), offset: 0 },
-        { transform: T(dx * 0.42, dy * 0.42 - 26, sc + (1 - sc) * 0.6, -0.07, -78), offset: 0.55 },
+        { transform: T(dx, dy, sc, a + b, 0), offset: 0 },
+        { transform: T(dx * 0.4, dy * 0.4 - 30, sc + (1 - sc) * 0.62, -0.09, -42), offset: 0.5 },
         { transform: T(0, 0, 1, 0, 0), offset: 1 }
       ];
     }
@@ -177,6 +182,146 @@
     dlg.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
     if (q.get('badge') === '1') setTimeout(open, 300);
+  })();
+
+  /* Terminal du bureau : il tape les rôles puis des loglines ----------------- */
+  (function () {
+    var el = document.getElementById('term'), r0 = rooms[0];
+    if (!el || !r0) return;
+    var rows = el.querySelectorAll('tspan'), COLS = 15, lines = [''], timer = 0, seq = 0, pos = 0, blink = true;
+    var SCRIPT = {
+      fr: [['> scénariste', '> narrative', '  designer', '> game designer'],
+        '> modulor|Quand on a un tueur pour voisin, le danger n’est pas à votre porte, il est de l’autre côté du mur.',
+        '> maire courage|Mère d’un seul ado, maire de mille grands enfants.',
+        '> ropes|Émilie infiltre un Paris secret de cordes et de désir pour retrouver son mari disparu.',
+        '> élisabeth|Le premier résistant était une femme.'],
+      en: [['> screenwriter', '> narrative', '  designer', '> game designer'],
+        '> modulor|When your neighbour is a killer, the danger isn’t at your door, it’s on the other side of the wall.',
+        '> maire courage|Mother of one teen, mayor of a thousand big kids.',
+        '> ropes|Émilie infiltrates a secret Paris of rope and desire to find her missing husband.',
+        '> élisabeth|The first resistor was a woman.']
+    };
+    function wrap(str) {
+      var out = [];
+      str.split('|').forEach(function (part) {
+        var cur = '';
+        part.split(' ').forEach(function (w) { if ((cur + ' ' + w).trim().length > COLS) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); });
+        out.push(cur);
+      });
+      return out;
+    }
+    function page() { var sc = SCRIPT[root.getAttribute('data-lang') === 'en' ? 'en' : 'fr'], it = sc[seq % sc.length]; return typeof it === 'string' ? wrap(it) : it; }
+    function draw(cursor) {
+      var vis = lines.slice(-rows.length);
+      for (var i = 0; i < rows.length; i++) rows[i].textContent = (vis[i] || '') + (cursor && i === vis.length - 1 ? '_' : '') || ' ';
+    }
+    function step() {
+      var pg = page(), li = lines.length - 1;
+      if (pos < pg[li].length) { lines[li] = pg[li].slice(0, ++pos); draw(true); timer = setTimeout(step, 34 + Math.random() * 70); return; }
+      if (li < pg.length - 1) { lines.push(''); pos = 0; draw(true); timer = setTimeout(step, 240); return; }
+      var n = 0; (function wait() { blink = !blink; draw(blink); if (++n < 7) timer = setTimeout(wait, 420); else { seq++; lines = ['']; pos = 0; draw(true); timer = setTimeout(step, 500); } })();
+    }
+    function start() { clearTimeout(timer); lines = ['']; pos = 0; if (reduced || shot) { lines = page().slice(); draw(false); } else { draw(true); timer = setTimeout(step, 1900); } }
+    var running = false;
+    r0.hook = function () { if (!running) { running = true; start(); } };
+    addEventListener('scroll', function () { if (running && !r0.on) { running = false; clearTimeout(timer); } }, { passive: true });
+    langHooks.push(function () { if (running) { seq = 0; start(); } });
+  })();
+
+  /* Néons : une dalle grésille de temps en temps --------------------------- */
+  if (!reduced && !shot) {
+    [].forEach.call(document.querySelectorAll('.fx .neon'), function (n) {
+      var rm = null, el = n; while (el && !(el.classList && el.classList.contains('room'))) el = el.parentNode;
+      (function loop() {
+        setTimeout(function () {
+          if (el && el.classList.contains('on') && !document.hidden && n.animate) {
+            var k = [0, 0.5, 0.08, 0.62, 0.2, 0.7, 0, 0.35, 0].map(function (o) { return { opacity: o }; });
+            n.animate(k, { duration: 520 + Math.random() * 500, easing: 'steps(9, end)' });
+          }
+          loop();
+        }, 3500 + Math.random() * 7000);
+      })();
+    });
+  }
+
+  /* Horloge de l'accueil, à l'heure ---------------------------------------- */
+  (function () {
+    var c = document.getElementById('clock'); if (!c) return;
+    var hh = c.querySelector('.hh'), mh = c.querySelector('.mh'), sh = c.querySelector('.sh'), rc = room('accueil');
+    function set() {
+      var d = new Date(), sec = d.getSeconds(), min = d.getMinutes() + sec / 60, hr = (d.getHours() % 12) + min / 60;
+      hh.style.setProperty('--r', (hr * 30).toFixed(2) + 'deg'); mh.style.setProperty('--r', (min * 6).toFixed(2) + 'deg'); sh.style.setProperty('--r', (sec * 6) + 'deg');
+    }
+    set();
+    if (reduced) { sh.style.display = 'none'; setInterval(set, 30000); } else setInterval(function () { if (!rc || rc.on) set(); }, 1000);
+  })();
+
+  /* Télé des Awards : une chaîne par prix ---------------------------------- */
+  (function () {
+    var tv = document.getElementById('tv'), rv = room('vitrine'); if (!tv || !rv) return;
+    var items = [].slice.call(document.querySelectorAll('#awards .aw article')), ch = 0, auto = 0, touched = false;
+    var eCh = tv.querySelector('.tv-ch'), eSt = tv.querySelector('.tv-st'), eTi = tv.querySelector('.tv-ti');
+    try {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 96; var g = cv.getContext('2d'), im = g.createImageData(96, 96);
+      for (var i = 0; i < im.data.length; i += 4) { var v = (Math.random() * 255) | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+      g.putImageData(im, 0, 0); tv.style.setProperty('--snow', 'url(' + cv.toDataURL() + ')');
+    } catch (e) {}
+    function show() {
+      var a = items[ch]; if (!a) return;
+      eCh.textContent = 'CH ' + (ch + 1) + '/' + items.length; eSt.textContent = lt(a.querySelector('.s')); eTi.textContent = lt(a.querySelector('h3'));
+    }
+    function zap() {
+      ch = (ch + 1) % items.length;
+      if (reduced || shot) { show(); return; }
+      tv.classList.remove('zap'); void tv.offsetWidth; tv.classList.add('zap');
+      setTimeout(show, 120); setTimeout(function () { tv.classList.remove('zap'); }, 460);
+    }
+    tv.addEventListener('click', function () { touched = true; zap(); });
+    show(); langHooks.push(show);
+    if (!reduced && !shot) setInterval(function () { if (rv.on && !touched && !document.hidden) zap(); }, 5200);
+  })();
+
+  /* Plateau infini : un écran s'allume par projet -------------------------- */
+  (function () {
+    var box = document.getElementById('screens'), rm = room('mer'), count = document.getElementById('mer-count'); if (!box || !rm) return;
+    var POS = [[9.32,37.59,.89],[26.56,38.29,.78],[19.82,39.31,1.56],[11.48,40.32,1.15],[32.27,40.69,1.56],[24.09,41.62,1.04],[51.95,41.85,.73],[14.58,42.87,1.2],[39.61,43.84,1.04],[30.31,45.37,1.2],[65.55,45.69,.83],[19.04,47.78,1.46],[51.8,49.26,1.15],[40.99,51.99,1.51],[90.18,52.41,.73],[27.06,55.56,1.88],[75.47,60.05,1.3],[63.15,66.39,1.77],[45.63,75.56,2.66]];
+    // les projets, du plus ancien (écran lointain) au plus récent (écran proche)
+    var rows = [].slice.call(document.querySelectorAll('#experiences .reg li')).map(function (li, i) { return { li: li, y: parseInt(li.querySelector('.y').textContent, 10) || 0, i: i }; })
+      .sort(function (a, b) { return a.y - b.y || b.i - a.i; }).slice(-POS.length);
+    var tip = document.createElement('div'); tip.className = 'tip'; var lit = -1, active = -1, btns = [], shownAt = 0;
+    box.style.setProperty('--on', 'url("' + new URL('assets/rooms/mer-on-' + ((window.devicePixelRatio || 1) * Math.max(innerWidth, innerHeight * 1.78) > 2500 ? 3200 : 1920) + '.webp', document.baseURI).href + '")');
+    function label(k) { var r = rows[k]; return r ? [lt(r.li.querySelector('.y')), lt(r.li.querySelector('strong'))] : ['', '']; }
+    function showTip(k) {
+      if (active !== k) shownAt = Date.now();
+      active = k; var p = POS[k], l = label(k);
+      tip.style.setProperty('--x', p[0]); tip.style.setProperty('--y', p[1]); tip.style.setProperty('--d', Math.max(p[2] * 3.4, 3));
+      tip.innerHTML = ''; var sm = document.createElement('small'); sm.textContent = l[0]; tip.appendChild(sm); tip.appendChild(document.createTextNode(l[1]));
+      tip.classList.add('show');
+    }
+    function hideTip() { active = -1; tip.classList.remove('show'); }
+    function go(k) {
+      var r = rows[k]; if (!r) return;
+      r.li.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      r.li.classList.remove('flash'); void r.li.offsetWidth; r.li.classList.add('flash');
+    }
+    POS.forEach(function (p, k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'scr'; b.tabIndex = -1;
+      b.style.setProperty('--x', p[0]); b.style.setProperty('--y', p[1]); b.style.setProperty('--d', Math.max(p[2] * 3.4, 3));
+      b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showTip(k); });
+      b.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTip(); });
+      b.addEventListener('focus', function () { showTip(k); }); b.addEventListener('blur', hideTip);
+      b.addEventListener('click', function () { if (!fine && (active !== k || Date.now() - shownAt < 600)) { showTip(k); return; } go(k); });
+      box.appendChild(b); btns.push(b);
+    });
+    box.appendChild(tip);
+    function names() { btns.forEach(function (b, k) { var l = label(k); b.setAttribute('aria-label', l[0] + ', ' + l[1]); }); }
+    names(); langHooks.push(function () { names(); hideTip(); });
+    rm.hook = function (p) {
+      var n = reduced || shot ? POS.length : Math.max(0, Math.min(POS.length, Math.round(((p - 0.12) / 0.34) * POS.length)));
+      if (n === lit) return; lit = n;
+      btns.forEach(function (b, k) { var on = k < n; if (on !== b.classList.contains('lit')) { b.classList.toggle('lit', on); b.tabIndex = on ? 0 : -1; } });
+      if (count) count.textContent = n + ' / ' + POS.length;
+    };
   })();
 
   /* Allumage des néons sur la première pièce, une fois l'image prête */
