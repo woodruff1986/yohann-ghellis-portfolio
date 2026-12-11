@@ -63,16 +63,19 @@
             <a class="btn" href="projets.html"><span class="fr">Voir les projets</span><span class="en">See projects</span></a>
           </div>
         </div>
-        <div class="badge-wrap" aria-hidden="true">
-          <div class="strap"></div>
-          <div class="badge">
-            <i class="clip"></i><i class="slot"></i>
-            <div class="photo"><img src="assets/portrait-badge.webp" alt="" width="640" height="554" loading="lazy"></div>
-            <p class="nm">Yohann<br>Ghellis</p>
-            <p class="rl"><span class="fr">Écriture, narration, game design</span><span class="en">Writing, narrative, game design</span><br>FR / EN (B2)</p>
-            <div class="bars"><i></i><i></i><i></i><i></i></div>
-          </div>
+        <div class="tag-space" aria-hidden="true"></div>
+      </div>
+
+      <div class="tag" id="tag">
+        <i class="hook" aria-hidden="true"></i>
+        <div class="swing" id="tag-swing">
+          <i class="cord" aria-hidden="true"></i>
+          <button type="button" class="tag-card" id="tag-open" aria-haspopup="dialog" aria-controls="tag-dialog">
+            <span class="sr"><span class="fr">Ouvrir mon badge : photo, nom et lien LinkedIn</span><span class="en">Open my badge: photo, name and LinkedIn link</span></span>
+            <span class="pass back" aria-hidden="true"><i class="clip"></i><i class="slot"></i><b class="yg">YG</b></span>
+          </button>
         </div>
+        <p class="tag-hint" aria-hidden="true"><span class="fr">Mon badge. Appuyez dessus.</span><span class="en">My badge. Tap it.</span></p>
       </div>
 
       <nav class="dir" aria-label="Sommaire">
@@ -268,6 +271,21 @@
     </div>
   </section>
 </main>
+
+<dialog class="tag-dialog" id="tag-dialog" aria-labelledby="tag-name">
+  <div class="flip" id="tag-flip">
+    <div class="pass front">
+      <i class="slot" aria-hidden="true"></i>
+      <img class="ph" src="assets/portrait-badge-cravate.webp" alt="Yohann Ghellis, souriant, en chemise blanche, la cravate passée par-dessus l’épaule." width="760" height="760" loading="lazy">
+      <p class="nm" id="tag-name">Yohann Ghellis</p>
+      <p class="rl"><span class="fr">Scénariste, narrative designer, game designer</span><span class="en">Screenwriter, narrative designer, game designer</span></p>
+      <a class="btn solid" href="https://www.linkedin.com/in/yohann-gh-491b72199/" target="_blank" rel="noopener"><span class="fr">Voir mon LinkedIn</span><span class="en">View my LinkedIn</span></a>
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="pass back" aria-hidden="true"><i class="slot"></i><b class="yg">YG</b></div>
+  </div>
+  <button type="button" class="tag-close" id="tag-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+</dialog>
 
 <script src="assets/site.js" defer></script>
 </body>

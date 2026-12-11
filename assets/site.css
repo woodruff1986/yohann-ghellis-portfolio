@@ -133,27 +133,51 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
 .on-dark .btn:hover{background:#edf1f6;border-color:#edf1f6;color:var(--nuit)}
 
 /* Accueil du contenu : présentation + badge + répertoire */
-#intro{overflow:hidden}
+#intro .wrap{position:static}
 .intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(2.5rem,7vw,6rem);align-items:start}
 .lede{font-size:clamp(1.5rem,2.9vw,2.45rem);line-height:1.2;letter-spacing:-.015em;font-weight:400;max-width:22ch}
 .roles{display:flex;flex-wrap:wrap;gap:.5rem .6rem;margin:1.8rem 0 2.2rem}
 .roles li,.plates li{border:1.5px solid var(--line);border-radius:3px;padding:.3rem .7rem;font-size:.92rem;font-weight:500}
 .actions{display:flex;flex-wrap:wrap;gap:.8rem}
-.badge-wrap{position:relative;justify-self:center;padding-top:.5rem}
-.strap{position:absolute;left:50%;bottom:calc(100% - 2.2rem);width:20px;height:60vh;margin-left:-10px;background:linear-gradient(90deg,#44682f,#64883f 45%,#44682f);transform:rotate(-2.2deg);transform-origin:50% 100%}
-.badge{position:relative;width:min(288px,74vw);background:#f8f9f5;border-radius:14px;padding:2.6rem 1.25rem 1.2rem;box-shadow:inset 0 0 0 1px rgba(16,28,51,.08),0 2px 5px rgba(16,28,51,.12),0 34px 60px -34px rgba(16,28,51,.5);transform:rotate(-2.2deg);transition:transform .5s var(--out)}
-.badge-wrap:hover .badge{transform:rotate(0) translateY(-4px)}
-.badge .slot{position:absolute;top:.85rem;left:50%;width:52px;height:11px;margin-left:-26px;border-radius:6px;background:var(--mur);box-shadow:inset 0 1px 2px rgba(16,28,51,.35)}
-.badge .clip{position:absolute;top:-.55rem;left:50%;width:30px;height:2rem;margin-left:-15px;border-radius:3px;background:linear-gradient(#c7cec9,#98a29d)}
-.badge .photo{aspect-ratio:1;border-radius:5px;overflow:hidden;background:var(--plafond)}
-.badge .photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.88) contrast(1.03)}
-.badge .nm{font-weight:600;font-stretch:120%;font-size:1.42rem;line-height:1;letter-spacing:-.02em;margin:1rem 0 .5rem}
-.badge .rl{font-family:var(--mono);font-size:.74rem;line-height:1.5;color:var(--muted)}
-.badge .bars{display:flex;gap:3px;margin-top:1rem;height:9px}
-.badge .bars i{flex:1;border-radius:1px;background:var(--moquette)}
-.badge .bars i:nth-child(2){background:var(--encre);flex:2}
-.badge .bars i:nth-child(3){background:var(--cobalt)}
-.badge .bars i:nth-child(4){background:var(--noyer);flex:.6}
+.tag-space{min-height:17rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Badge à dragonne : pendu au rail de la cloison, il se balance ; un appui le décroche et le retourne */
+.tag{--w:clamp(132px,13.5vw,178px);--cord:clamp(64px,8vw,104px);position:absolute;top:10px;right:calc(var(--gut) + clamp(1rem,7vw,7rem));width:var(--w);z-index:2}
+.tag .hook{position:absolute;left:50%;top:-5px;width:18px;height:12px;margin-left:-9px;border-radius:0 0 5px 5px;background:linear-gradient(#c4cbc6,#8d9792);box-shadow:0 1px 2px rgba(16,28,51,.4)}
+.swing{transform-origin:50% 0;transform:rotate(var(--a,0rad));will-change:transform}
+.cord{display:block;width:10px;height:var(--cord);margin:0 auto;background:repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 2px,transparent 2px 4px),linear-gradient(90deg,#1b3f9f,#2c5ad0 45%,#1b3f9f);border-radius:0 0 2px 2px}
+.tag-card{display:block;width:100%;margin-top:14px;border-radius:calc(var(--w)*.06);transform-origin:50% -8px;transform:rotate(var(--b,0rad));transition:filter .25s}
+.tag-card:hover{filter:brightness(1.08)}
+.tag.open .tag-card{visibility:hidden}
+.pass{position:relative;display:block}
+.pass.back{aspect-ratio:54/86;border-radius:calc(var(--w)*.06);background:linear-gradient(158deg,#2d5bd3,#2049b8 55%,#183c9c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(16,28,51,.2),0 22px 34px -18px rgba(16,28,51,.55)}
+.pass .slot{position:absolute;top:5.5%;left:50%;width:30%;height:3.4%;margin-left:-15%;border-radius:99px;background:rgba(8,16,36,.5);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.pass .clip{position:absolute;left:50%;top:-16px;width:16px;height:34px;margin-left:-8px;border-radius:3px;background:linear-gradient(90deg,#9aa39e,#dfe4e0 45%,#8d9792);box-shadow:0 1px 2px rgba(16,28,51,.35)}
+.pass .yg{position:absolute;left:9%;bottom:6%;width:31%;aspect-ratio:1;display:grid;place-items:center;border-radius:16%;background:rgba(255,255,255,.2);color:#f3f6ff;font-weight:600;font-stretch:125%;font-size:calc(var(--w)*.115);letter-spacing:-.03em}
+.tag-hint{position:absolute;left:50%;top:calc(var(--cord) + var(--w)*1.6 + 34px);transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.tag-dialog{--w:min(340px,84vw,54vh);--w:min(340px,84vw,54svh);width:var(--w);max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;overflow:visible;perspective:1500px;color:var(--encre)}
+.tag-dialog::backdrop{background:rgba(13,24,46,.66);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.tag-dialog[open]::backdrop{animation:tagfade .45s both}
+.tag-dialog.closing::backdrop{animation:tagfade .4s reverse both}
+@keyframes tagfade{from{opacity:0}to{opacity:1}}
+.flip{position:relative;transform-style:preserve-3d;will-change:transform}
+.flip .pass{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.flip .back{position:absolute;inset:0;aspect-ratio:auto;transform:rotateY(180deg)}
+.pass.front{background:#f8f9f5;border-radius:calc(var(--w)*.05);padding:13.5% 6.5% 6%;box-shadow:inset 0 0 0 1px rgba(16,28,51,.08),0 40px 80px -30px rgba(0,0,0,.6)}
+.pass.front .slot{background:rgba(16,28,51,.28)}
+.pass.front .ph{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:5px;background:var(--plafond)}
+.pass.front .nm{font-weight:600;font-stretch:122%;font-size:calc(var(--w)*.082);line-height:1;letter-spacing:-.02em;margin:.95rem 0 .4rem}
+.pass.front .rl{font-family:var(--mono);font-size:max(.7rem,calc(var(--w)*.034));line-height:1.45;color:var(--muted);margin-bottom:.95rem}
+.pass.front .btn{width:100%;min-height:2.8rem;background:var(--cobalt);border-color:var(--cobalt)}
+.pass.front .btn:hover{background:var(--encre);border-color:var(--encre)}
+.pass.front .bars{display:flex;gap:3px;margin-top:.9rem;height:8px}
+.pass.front .bars i{flex:1;border-radius:1px;background:var(--moquette)}
+.pass.front .bars i:nth-child(2){background:var(--encre);flex:2}
+.pass.front .bars i:nth-child(3){background:var(--cobalt)}
+.pass.front .bars i:nth-child(4){background:var(--noyer);flex:.6}
+.tag-close{display:block;margin:1.1rem auto 0;padding:.5rem 1.1rem;border:1.5px solid rgba(241,244,239,.55);border-radius:3px;color:#f1f4ef;font-weight:500;font-size:.92rem;transition:background .2s,color .2s}
+.tag-close:hover{background:#f1f4ef;color:var(--encre)}
+.tag-close:focus-visible{outline-color:var(--laiton)}
 
 .dir{margin-top:clamp(3.5rem,8vw,6rem);border-top:1.5px solid var(--encre)}
 .dir a{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:1.05rem .2rem;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .35s var(--out),background .25s}
@@ -227,8 +251,10 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
 @media (max-width:900px){
   .panel{background-size:calc(100%/3) 100%}
   .intro{grid-template-columns:1fr}
-  .badge-wrap{justify-self:start;margin:1rem 0 0 .6rem}
-  .strap{display:none}
+  .tag-space{display:none}
+  .tag{--w:112px;--cord:52px;right:auto;left:calc(var(--gut) + 1.4rem)}
+  .tag-hint{left:calc(100% + 1.4rem);top:calc(var(--cord) + 70px);transform:none}
+  #intro .intro{padding-top:calc(52px + 112px*1.6 + 44px - clamp(4.5rem,10vw,8.5rem) + 2.5rem)}
   .group,.two,.aw .first{grid-template-columns:1fr}
   .group>header{position:static}
   .aw{grid-template-columns:repeat(2,minmax(0,1fr))}
