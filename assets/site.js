@@ -228,18 +228,29 @@
     langHooks.push(function () { if (running) { seq = 0; start(); } });
   })();
 
-  /* Néons : une dalle grésille de temps en temps --------------------------- */
+  /* Néons : dans chaque pièce, les dalles du plafond grésillent souvent ------ */
   if (!reduced && !shot) {
-    [].forEach.call(document.querySelectorAll('.fx .neon'), function (n) {
-      var rm = null, el = n; while (el && !(el.classList && el.classList.contains('room'))) el = el.parentNode;
+    rooms.forEach(function (r) {
+      var ns = [].slice.call(r.el.querySelectorAll('.fx .neon')); if (!ns.length || !ns[0].animate) return;
+      function seen(n) { var b = n.getBoundingClientRect(); return b.right > 0 && b.left < innerWidth && b.bottom > 0 && b.top < innerHeight; }
+      function pick() { for (var i = 0; i < 8; i++) { var n = ns[Math.floor(Math.random() * ns.length)]; if (!n._b && seen(n)) return n; } return null; }
+      function play(n) {
+        var x = Math.random(), o, d;
+        if (x < 0.6) { o = [0, 0.5, 0.08, 0.62, 0.2, 0.7, 0, 0.35, 0]; d = 450 + Math.random() * 520; }                      /* grésille */
+        else if (x < 0.85) { o = [0, 0.66, 0.74, 0.7, 0.74, 0.1, 0.6, 0, 0.4, 0]; d = 1100 + Math.random() * 1500; }         /* s'éteint, puis repart */
+        else { o = [0, 0.6, 0]; d = 130 + Math.random() * 90; }                                                               /* clin d'œil */
+        n._b = true;
+        var an = n.animate(o.map(function (v) { return { opacity: v, easing: 'step-end' }; }), { duration: d });
+        an.onfinish = an.oncancel = function () { n._b = false; };
+      }
       (function loop() {
         setTimeout(function () {
-          if (el && el.classList.contains('on') && !document.hidden && n.animate) {
-            var k = [0, 0.5, 0.08, 0.62, 0.2, 0.7, 0, 0.35, 0].map(function (o) { return { opacity: o }; });
-            n.animate(k, { duration: 520 + Math.random() * 500, easing: 'steps(9, end)' });
+          if (r.on && !document.hidden) {
+            var n = pick(); if (n) play(n);
+            if (Math.random() < 0.3) setTimeout(function () { var m = pick(); if (m) play(m); }, 90 + Math.random() * 180);
           }
           loop();
-        }, 3500 + Math.random() * 7000);
+        }, 420 + Math.random() * 1150);
       })();
     });
   }
