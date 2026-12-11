@@ -6,8 +6,15 @@
   <meta name="description" content="Projets de séries et films, bibles et one-pagers. Yohann Ghellis." />
   <title>Projets, Yohann Ghellis</title>
   <link rel="stylesheet" href="assets/pitch-onepager.css" />
+  <link rel="stylesheet" href="assets/hub-liminal.css" />
 </head>
 <body class="hub-page">
+  <div class="hub-banner">
+    <img src="assets/rooms/couloir-scene-1920.webp"
+         srcset="assets/rooms/couloir-scene-1080.webp 1080w, assets/rooms/couloir-scene-1920.webp 1920w, assets/rooms/couloir-scene-3200.webp 3200w"
+         sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
+    <h1 class="hub-title" data-i18n-hub="hub_title">Projets</h1>
+  </div>
   <div class="hub-wrap">
     <header class="hub-top">
       <a class="hub-back" href="index.html" data-i18n-hub="back">← Portfolio</a>
@@ -16,8 +23,6 @@
         <button type="button" data-hub-lang="en" aria-pressed="false">EN</button>
       </div>
     </header>
-
-    <h1 class="hub-title" data-i18n-hub="hub_title">Projets</h1>
 
     <main>
       <div class="project-grid">
@@ -219,9 +224,15 @@
     }
 
     document.querySelectorAll('[data-hub-lang]').forEach((btn) => {
-      btn.addEventListener('click', () => applyHubLang(btn.getAttribute('data-hub-lang')));
+      btn.addEventListener('click', () => {
+        const l = btn.getAttribute('data-hub-lang');
+        try { localStorage.setItem('yg-lang', l); } catch (e) { /* ignore */ }
+        applyHubLang(l);
+      });
     });
-    applyHubLang('fr');
+    let savedHubLang = null;
+    try { savedHubLang = localStorage.getItem('yg-lang'); } catch (e) { /* ignore */ }
+    applyHubLang(savedHubLang === 'en' ? 'en' : 'fr');
 
     function projetsAccessUnlocked() {
       try {
