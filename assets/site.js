@@ -132,7 +132,7 @@
     if (!tag || !dlg || !dlg.showModal) { if (tag) tag.style.display = 'none'; return; }
 
     /* Version 3D (assets/badge3d.js, chargée à l'approche) ; le badge CSS plus bas reste la solution de repli */
-    var gl = false; try { gl = q.get('badge3d') !== '0' && !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    var gl = false; try { var force = q.get('badge3d'); gl = force !== '0' && !!document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: force !== '1' }); } catch (e) {}
     if (!gl || !('IntersectionObserver' in window)) { classic(); return; }
     var state = 0, wantOpen = q.get('badge') === '1';
     tag.classList.add('d3');
@@ -153,9 +153,11 @@
     var lo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { lo.disconnect(); load(); } }, { rootMargin: '1400px 0px' });
     lo.observe(tag);
     function wire(api) {
-      var busy = false;
-      function open3() { if (busy || dlg.open || api.dragged()) return; busy = true; dlg.showModal(); tag.classList.add('open'); api.open(function () { busy = false; dlg.classList.add('ready'); }); }
-      function close3() { if (busy || !dlg.open) return; busy = true; dlg.classList.remove('ready'); dlg.classList.add('closing'); api.close(function () { dlg.classList.remove('closing'); dlg.close(); tag.classList.remove('open'); busy = false; card.focus({ preventScroll: true }); }); }
+      var busy = false, closing = false;
+      function open3() { if (busy || dlg.open || api.dragged()) return; busy = true; dlg.showModal(); tag.classList.add('open'); api.open(function () { busy = false; if (!closing) dlg.classList.add('ready'); }); }
+      function close3() { if (closing || !dlg.open) return; busy = closing = true; dlg.classList.remove('ready'); dlg.classList.add('closing'); api.close(function () { dlg.classList.remove('closing'); closing = false; busy = false; tag.classList.remove('open'); dlg.close(); card.focus({ preventScroll: true }); }); }
+      /* fermeture forcée par le navigateur (deux fois Échap) : on raccroche le badge */
+      dlg.addEventListener('close', function () { if (!tag.classList.contains('open')) return; closing = busy = false; dlg.classList.remove('closing', 'ready'); tag.classList.remove('open'); api.snap(); });
       card.addEventListener('click', open3); closeBtn.addEventListener('click', close3);
       dlg.addEventListener('cancel', function (e) { e.preventDefault(); close3(); });
       var dx = 0, dy = 0; dlg.addEventListener('pointerdown', function (e) { dx = e.clientX; dy = e.clientY; });

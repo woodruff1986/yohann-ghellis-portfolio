@@ -245,6 +245,7 @@ export async function mountBadge(o) {
   }
 
   /* ---- Rendu ---- */
+  let slow = 0;                                         // appareil lent : on baisse la définition
   let H0 = 0, cw = 1, ch = 1, tall = false, dlgOn = false, en3 = 0;
   const view = { x: 0, y: 0, s: 1 };                    // position du crochet dans le canevas et échelle
   function sizeCanvas() {
@@ -256,7 +257,7 @@ export async function mountBadge(o) {
       cw = Math.round(l + half); ch = Math.round(H0 + CORD * 1.12 + W * 2.75); view.x = l; view.y = H0; view.s = 1;
       canvas.style.cssText = 'position:absolute;left:' + (tag.offsetWidth / 2 - l) + 'px;top:' + -H0 + 'px';
     }
-    px = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (cw * ch))); px = Math.max(px, dlgOn ? 1 : 1.5);
+    px = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (cw * ch))); px = slow > 24 ? 1 : Math.max(px, dlgOn ? 1 : 1.5);
     R.setPixelRatio(px); R.setSize(cw, ch, true); cam.aspect = cw / ch; cam.fov = 2 * Math.atan(ch / 2 / D) * 180 / Math.PI; cam.updateProjectionMatrix(); cam.position.set(0, 0, D);
   }
   const A = V(), B = V(), Tn = V(), Sd = V(), Nm = V(), cx = V(), curve = new CatmullRomCurve3(P, false, 'centripetal');
@@ -307,7 +308,8 @@ export async function mountBadge(o) {
   }
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   function step(now) {
-    raf = 0; const dt = Math.min(.034, (now - last) / 1000 || .016); last = now;
+    raf = 0; const el = now - last, dt = Math.min(.034, el / 1000 || .016); last = now;
+    if (el > 32 && slow < 25 && ++slow === 25) sizeCanvas();
     if (dlgOn) {
       const a = hookPx(), b = big();
       if (fly) { fly.t = Math.min(1, fly.t + dt / fly.d); const k = ease(fly.dir > 0 ? fly.t : 1 - fly.t), m = (p, q) => p + (q - p) * k, x0 = view.x; view.x = m(a.x, b.x); view.y = m(a.y, b.y); view.s = Math.exp(m(Math.log(a.s), Math.log(b.s)));
@@ -357,6 +359,7 @@ export async function mountBadge(o) {
   addEventListener('pointermove', e => { if (grab.on && !dlgOn) move(e); }); addEventListener('pointerup', end); addEventListener('pointercancel', end);
 
   return {
+    snap() { fly = null; grab.on = false; root0(); if (dlgOn) { dlgOn = false; tag.appendChild(canvas); sizeCanvas(); settle(); go(); } },
     dragged: () => wasDrag,
     open(done) {
       grab.on = false; root0(); tilt.x = tilt.y = 0; dlgOn = true; tall = false; stage.appendChild(canvas); canvas.style.visibility = ''; sizeCanvas();
@@ -367,7 +370,7 @@ export async function mountBadge(o) {
     close(done) {
       tilt.x = tilt.y = 0; grab.on = false; root0();
       const back = () => { dlgOn = false; tag.appendChild(canvas); sizeCanvas(); draw(); done(); go(); };
-      if (still) { back(); return; } fly = { t: 0, d: .72, dir: -1, end: back }; calm = 0; go();
+      if (still) { back(); return; } fly = { t: fly ? 1 - fly.t : 0, d: .72, dir: -1, end: back }; calm = 0; go();
     },
   };
 }
