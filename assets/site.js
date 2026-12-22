@@ -151,7 +151,7 @@
   (function () {
     var f = q.get('moi'); if (f === '0' || reduced || shot || !('IntersectionObserver' in window)) return;
     document.querySelectorAll('canvas[data-moi]').forEach(function (cv) {
-      var room = cv.closest('.room'), v = null, gl = null, on = false, timer = 0, playing = false, ready = false, fails = 0, glisse = +cv.getAttribute('data-glisse') || 0, uD = null, lastT = -1, t0 = 0, moved = 0, vite = false, waits = 0;
+      var room = cv.closest('.room'), v = null, gl = null, on = false, timer = 0, playing = false, ready = false, fails = 0, glisse = +cv.getAttribute('data-glisse') || 0, uD = null, lastT = -1, t0 = 0, moved = 0, vite = false, pret = false;
       function make() {
         gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return false;
         var sh = function (t, src) { var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, p = gl.createProgram();
@@ -161,9 +161,11 @@
         gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
         v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
-        fetch(cv.getAttribute('data-moi')).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); ready = true; }).catch(function () { fails = 9; });
+        fetch(cv.getAttribute('data-moi')).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); ready = true; amorce(); }).catch(function () { fails = 9; });
         v.addEventListener('ended', stop); return true;
       }
+      // Le navigateur ne prépare une vidéo hors page qu'à la première lecture : on la lance une fois à vide, pour que l'apparition parte ensuite sans délai.
+      function amorce() { var fin = function () { if (!playing) { v.pause(); try { v.currentTime = 0; } catch (e) {} } pret = true; }, p; try { p = v.play(); } catch (e) {} if (p && p.then) p.then(fin, function () { pret = true; }); else pret = true; setTimeout(function () { pret = true; }, 4000); }
       function paint() {
         if (!playing) return; var now = performance.now(), t = v.currentTime;
         if (v.readyState >= 2 && t > .001) {
@@ -171,16 +173,16 @@
           // l'entrée glisse sur l'horloge de l'écran, pas sur celle de la vidéo : rien ne dépasse de la cloison tant que ça n'a pas démarré
           gl.uniform1f(uD, glisse ? glisse * Math.pow(1 - Math.min((now - t0) / (vite ? 240 : 420), 1), 2.4) : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); cv.classList.add('la');
         }
-        if (now - moved > 1500) { stop(); return; }                        // vidéo bloquée : on range tout, le bouton reste utilisable
+        if (now - moved > (t0 ? 2000 : 8000)) { stop(); return; }          // vidéo bloquée en cours de route (ou qui ne démarre jamais) : on range tout, le bouton reste utilisable
         requestAnimationFrame(paint);
       }
       function stop() { playing = false; vite = false; cv.classList.remove('la'); if (v) { v.pause(); try { v.currentTime = 0; } catch (e) {} } plan(); }   // rembobinée d'avance : le prochain appel part sans attendre
       function show() {
         timer = 0; if (!on || document.hidden || playing) { plan(); return; }
         if (!v && !make()) return;
-        if (!ready || (v.readyState < 3 && ++waits < 12)) { if (fails < 9) timer = setTimeout(show, 100); return; }   // certains téléphones ne préparent la vidéo qu'à la lecture : on n'attend pas plus d'une seconde
+        if (!ready || !pret) { if (fails < 9) timer = setTimeout(show, 60); return; }
         playing = true; lastT = -1; t0 = 0; moved = performance.now(); try { if (v.currentTime > 0) v.currentTime = 0; } catch (e) {}
-        var p = v.play(); if (p && p.then) p.then(paint, function () { playing = false; if (++fails < 3) plan(); }); else paint();
+        var p = v.play(); if (p && p.then) p.then(function () { moved = performance.now(); paint(); }, function () { playing = false; if (++fails < 3) plan(); }); else paint();
       }
       function calme() {                                                  // premier passage : on attend que la page ait fini de s'installer (images fluides), 2,5 s au plus
         var n = 0, last = 0, lim = performance.now() + 2500;
