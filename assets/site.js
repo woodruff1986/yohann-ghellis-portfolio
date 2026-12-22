@@ -134,7 +134,7 @@
       if (!es[0].isIntersecting) return; io.disconnect();
       var u = function (p) { return new URL('assets/' + p, document.baseURI).href; };
       import(u('statuette.js?v=1')).then(function (m) {
-        return m.mountStatuette({ host: host, room: room, model: u('statuette.bin?v=1'), face: u('statuette-visage.webp?v=1'), still: reduced || shot });
+        return m.mountStatuette({ host: host, room: room, model: u('statuette.bin?v=2'), face: u('statuette-visage.webp?v=1'), still: reduced || shot });
       }).then(function () { host.classList.add('on3d'); }).catch(function () {});
     }, { rootMargin: '1200px 0px' });
     io.observe(room);
