@@ -134,7 +134,7 @@
       if (!es[0].isIntersecting) return; io.disconnect();
       var u = function (p) { return new URL('assets/' + p, document.baseURI).href; };
       import(u('statuette.js?v=2')).then(function (m) {
-        return m.mountStatuette({ host: host, room: room, model: u('statuette.bin?v=2'), face: u('statuette-visage.webp?v=1'), still: reduced || shot });
+        return m.mountStatuette({ host: host, room: room, model: u('statuette.bin?v=3'), face: u('statuette-visage.webp?v=1'), still: reduced || shot });
       }).then(function () { host.classList.add('on3d'); }).catch(function () {});
     }, { rootMargin: '900px 0px' });
     io.observe(room);
@@ -146,7 +146,7 @@
   (function () {
     var f = q.get('moi'); if (f === '0' || reduced || shot || !('IntersectionObserver' in window)) return;
     document.querySelectorAll('canvas[data-moi]').forEach(function (cv) {
-      var room = cv.closest('.room'), v = null, gl = null, on = false, timer = 0, playing = false, ready = false, fails = 0, glisse = +cv.getAttribute('data-glisse') || 0, uD = null, fresh = false, drawn = false, lastK = -1, retries = 0;
+      var room = cv.closest('.room'), v = null, gl = null, on = false, timer = 0, playing = false, ready = false, fails = 0, glisse = +cv.getAttribute('data-glisse') || 0, uD = null, fresh = false, drawn = false, lastK = -1, retries = 0, noV = false, vite = false;
       function make() {
         gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return false;
         var sh = function (t, src) { var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, p = gl.createProgram();
@@ -162,15 +162,16 @@
       function paint() {                                                  // une image vidéo n'est envoyée à la carte graphique que quand elle change
         if (!playing) return; var t = v.currentTime;
         if (v.readyState >= 2 && t > 0) {
-          var k = glisse ? glisse * Math.pow(1 - Math.min(t / .5, 1), 2.6) : 0, neuf = fresh || !v.requestVideoFrameCallback;
-          if (!drawn && !neuf && t > .3 && retries < 3) { retries++; v.currentTime = 0; }   // page encore occupée : on reprend au début plutôt que de rater l'entrée
+          var k = glisse ? glisse * Math.pow(1 - Math.min(t / (vite ? .26 : .5), 1), 2.6) : 0, neuf = fresh || noV || !v.requestVideoFrameCallback;
+          if (!drawn && t > .3 && retries < 3) { retries++; v.currentTime = 0; requestAnimationFrame(paint); return; }   // page encore occupée : on reprend au début plutôt que de rater l'entrée
+          if (!neuf && !drawn && t > .1) { noV = true; neuf = true; }   // ce navigateur n'annonce pas les images de la vidéo : on les envoie toutes
           if (neuf) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); fresh = false; drawn = true; }
           if (drawn && (neuf || k !== lastK)) { gl.uniform1f(uD, k); gl.drawArrays(gl.TRIANGLES, 0, 3); lastK = k; cv.classList.add('la'); }
         }
         requestAnimationFrame(paint);
       }
       function tick() { fresh = true; if (playing && v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); }
-      function stop() { playing = false; cv.classList.remove('la'); if (v) v.pause(); plan(); }
+      function stop() { playing = false; vite = false; cv.classList.remove('la'); if (v) { v.pause(); try { v.currentTime = 0; } catch (e) {} } plan(); }   // rembobinée d'avance : le prochain appel part sans attendre
       function show() {
         timer = 0; if (!on || document.hidden || playing) { plan(); return; }
         if (!v && !make()) return;
@@ -181,7 +182,7 @@
       }
       function plan(first) { if (timer || !on) return; timer = setTimeout(show, f === '1' ? 1200 : first ? Math.max(0, 1000 - performance.now()) : 16000 + Math.random() * 20000); }
       var call = cv.classList.contains('moi-coucou') && document.querySelector('.appel-btn');   // le bouton « Appeler le stagiaire »
-      if (call) { call.classList.add('pret'); call.addEventListener('click', function () { if (playing) return; clearTimeout(timer); timer = 0; on = true; show(); }); }
+      if (call) { call.classList.add('pret'); call.addEventListener('click', function () { if (playing) return; clearTimeout(timer); timer = 0; on = true; vite = true; show(); }); }
       new IntersectionObserver(function (es) {
         on = es[es.length - 1].isIntersecting; if (on) { if (!v) make(); plan(true); } else { clearTimeout(timer); timer = 0; if (playing) stop(); }
       }, { rootMargin: '-25% 0px -25% 0px' }).observe(room);
