@@ -318,9 +318,8 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
 .acc li::before{content:"";position:absolute;left:0;top:1.18em;width:.6rem;height:1.5px;background:var(--cobalt)}
 
 /* Références */
-.trust{font-weight:500;font-stretch:112%;font-size:clamp(1.45rem,3.5vw,2.85rem);line-height:1.2;letter-spacing:-.02em;max-width:26em}
-.trust li{display:inline}
-.trust li:not(:last-child)::after{content:", ";color:var(--muted);font-weight:400}
+.trust{display:flex;flex-wrap:wrap;gap:.55em .5em;font-weight:500;font-stretch:108%;font-size:clamp(1rem,1.75vw,1.45rem);line-height:1.15;letter-spacing:-.01em;max-width:46em}
+.trust li{padding:.5em .95em;border:1.5px solid color-mix(in srgb,currentColor 26%,transparent);border-radius:999px;white-space:nowrap;background:rgba(255,255,255,.35)}
 
 /* Contact */
 .ct{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(1.5rem,4vw,3rem)}

@@ -151,7 +151,7 @@
   (function () {
     var f = q.get('moi'); if (f === '0' || reduced || shot || !('IntersectionObserver' in window)) return;
     document.querySelectorAll('canvas[data-moi]').forEach(function (cv) {
-      var room = cv.closest('.room'), v = null, gl = null, on = false, timer = 0, playing = false, ready = false, fails = 0, glisse = +cv.getAttribute('data-glisse') || 0, uD = null, fresh = false, drawn = false, lastK = -1, retries = 0, noV = false, vite = false;
+      var room = cv.closest('.room'), v = null, gl = null, on = false, timer = 0, playing = false, ready = false, fails = 0, glisse = +cv.getAttribute('data-glisse') || 0, uD = null, lastT = -1, t0 = 0, moved = 0, vite = false, waits = 0;
       function make() {
         gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return false;
         var sh = function (t, src) { var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, p = gl.createProgram();
@@ -164,32 +164,36 @@
         fetch(cv.getAttribute('data-moi')).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); ready = true; }).catch(function () { fails = 9; });
         v.addEventListener('ended', stop); return true;
       }
-      function paint() {                                                  // une image vidéo n'est envoyée à la carte graphique que quand elle change
-        if (!playing) return; var t = v.currentTime;
-        if (v.readyState >= 2 && t > 0) {
-          var k = glisse ? glisse * Math.pow(1 - Math.min(t / (vite ? .26 : .5), 1), 2.6) : 0, neuf = fresh || noV || !v.requestVideoFrameCallback;
-          if (!drawn && t > .3 && retries < 3) { retries++; v.currentTime = 0; requestAnimationFrame(paint); return; }   // page encore occupée : on reprend au début plutôt que de rater l'entrée
-          if (!neuf && !drawn && t > .1) { noV = true; neuf = true; }   // ce navigateur n'annonce pas les images de la vidéo : on les envoie toutes
-          if (neuf) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); fresh = false; drawn = true; }
-          if (drawn && (neuf || k !== lastK)) { gl.uniform1f(uD, k); gl.drawArrays(gl.TRIANGLES, 0, 3); lastK = k; cv.classList.add('la'); }
+      function paint() {
+        if (!playing) return; var now = performance.now(), t = v.currentTime;
+        if (v.readyState >= 2 && t > .001) {
+          if (t !== lastT) { lastT = t; moved = now; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); if (!t0) t0 = now; }
+          // l'entrée glisse sur l'horloge de l'écran, pas sur celle de la vidéo : rien ne dépasse de la cloison tant que ça n'a pas démarré
+          gl.uniform1f(uD, glisse ? glisse * Math.pow(1 - Math.min((now - t0) / (vite ? 240 : 420), 1), 2.4) : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); cv.classList.add('la');
         }
+        if (now - moved > 1500) { stop(); return; }                        // vidéo bloquée : on range tout, le bouton reste utilisable
         requestAnimationFrame(paint);
       }
-      function tick() { fresh = true; if (playing && v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); }
       function stop() { playing = false; vite = false; cv.classList.remove('la'); if (v) { v.pause(); try { v.currentTime = 0; } catch (e) {} } plan(); }   // rembobinée d'avance : le prochain appel part sans attendre
       function show() {
         timer = 0; if (!on || document.hidden || playing) { plan(); return; }
         if (!v && !make()) return;
-        if (!ready) { if (fails < 9) timer = setTimeout(show, 150); return; }
-        playing = true; fresh = drawn = false; lastK = -1; retries = 0; try { if (v.currentTime > 0) v.currentTime = 0; } catch (e) {}
-        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick);
+        if (!ready || (v.readyState < 3 && ++waits < 12)) { if (fails < 9) timer = setTimeout(show, 100); return; }   // certains téléphones ne préparent la vidéo qu'à la lecture : on n'attend pas plus d'une seconde
+        playing = true; lastT = -1; t0 = 0; moved = performance.now(); try { if (v.currentTime > 0) v.currentTime = 0; } catch (e) {}
         var p = v.play(); if (p && p.then) p.then(paint, function () { playing = false; if (++fails < 3) plan(); }); else paint();
       }
-      function plan(first) { if (timer || !on) return; timer = setTimeout(show, f === '1' ? 1200 : first ? Math.max(0, 1000 - performance.now()) : 16000 + Math.random() * 20000); }
+      function calme() {                                                  // premier passage : on attend que la page ait fini de s'installer (images fluides), 2,5 s au plus
+        var n = 0, last = 0, lim = performance.now() + 2500;
+        timer = requestAnimationFrame(function step(now) {
+          n = last && now - last < 40 ? n + 1 : 0; last = now;
+          if (n >= 5 || now > lim) show(); else timer = requestAnimationFrame(step);
+        });
+      }
+      function plan(first) { if (timer || !on) return; timer = setTimeout(first && f !== '1' ? function () { timer = 0; calme(); } : show, f === '1' ? 1200 : first ? Math.max(0, 1000 - performance.now()) : 16000 + Math.random() * 20000); }
       var call = cv.classList.contains('moi-coucou') && document.querySelector('.appel-btn');   // le bouton « Appeler le stagiaire »
-      if (call) { call.classList.add('pret'); call.addEventListener('click', function () { if (playing) return; clearTimeout(timer); timer = 0; on = true; vite = true; show(); }); }
+      if (call) { call.classList.add('pret'); call.addEventListener('click', function () { if (playing) return; clearTimeout(timer); cancelAnimationFrame(timer); timer = 0; on = true; vite = true; show(); }); }
       new IntersectionObserver(function (es) {
-        on = es[es.length - 1].isIntersecting; if (on) { if (!v) make(); plan(true); } else { clearTimeout(timer); timer = 0; if (playing) stop(); }
+        on = es[es.length - 1].isIntersecting; if (on) { if (!v) make(); plan(true); } else { clearTimeout(timer); cancelAnimationFrame(timer); timer = 0; if (playing) stop(); }
       }, { rootMargin: '-25% 0px -25% 0px' }).observe(room);
     });
   })();
