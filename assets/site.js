@@ -130,6 +130,43 @@
     var tag = document.getElementById('tag'), swing = document.getElementById('tag-swing'), card = document.getElementById('tag-open');
     var dlg = document.getElementById('tag-dialog'), flip = document.getElementById('tag-flip'), closeBtn = document.getElementById('tag-close');
     if (!tag || !dlg || !dlg.showModal) { if (tag) tag.style.display = 'none'; return; }
+
+    /* Version 3D (assets/badge3d.js, chargée à l'approche) ; le badge CSS plus bas reste la solution de repli */
+    var gl = false; try { gl = q.get('badge3d') !== '0' && !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    if (!gl || !('IntersectionObserver' in window)) { classic(); return; }
+    var state = 0, wantOpen = q.get('badge') === '1';
+    tag.classList.add('d3');
+    function fallback() { if (state) return; state = 2; tag.classList.remove('d3'); classic(); }
+    function load() {
+      setTimeout(fallback, 9000);
+      import(new URL('assets/badge3d.js', document.baseURI).href).then(function (m) {
+        if (state) return;
+        return m.mountBadge({ tag: tag, card: card, dlg: dlg, stage: document.getElementById('tag-stage'), photo: 'assets/portrait-badge-cravate.webp', still: reduced || shot,
+          en: function () { return root.getAttribute('data-lang') === 'en'; },
+          hooks: { lang: function (f) { langHooks.push(f); }, scroll: function (f) { onScrollDelta = f; } } });
+      }).then(function (api) {
+        if (!api) return;
+        if (state) return;
+        state = 1; tag.classList.add('d3-on'); dlg.classList.add('d3'); wire(api);
+      }).catch(function () { fallback(); });
+    }
+    var lo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { lo.disconnect(); load(); } }, { rootMargin: '1400px 0px' });
+    lo.observe(tag);
+    function wire(api) {
+      var busy = false;
+      function open3() { if (busy || dlg.open || api.dragged()) return; busy = true; dlg.showModal(); tag.classList.add('open'); api.open(function () { busy = false; dlg.classList.add('ready'); }); }
+      function close3() { if (busy || !dlg.open) return; busy = true; dlg.classList.remove('ready'); dlg.classList.add('closing'); api.close(function () { dlg.classList.remove('closing'); dlg.close(); tag.classList.remove('open'); busy = false; card.focus({ preventScroll: true }); }); }
+      card.addEventListener('click', open3); closeBtn.addEventListener('click', close3);
+      dlg.addEventListener('cancel', function (e) { e.preventDefault(); close3(); });
+      var dx = 0, dy = 0; dlg.addEventListener('pointerdown', function (e) { dx = e.clientX; dy = e.clientY; });
+      dlg.addEventListener('click', function (e) {
+        if (e.target.closest('a,button') || Math.hypot(e.clientX - dx, e.clientY - dy) > 6) return;
+        var w = Math.min(350, innerWidth * 0.78) * 0.55; if (Math.abs(e.clientX - innerWidth / 2) > w) close3();
+      });
+      if (wantOpen) setTimeout(open3, 300);
+    }
+
+    function classic() {
     var a = 0, w = 0, b = 0, run = 0, last = 0, seen = false, inView = false, busy = false, nudges = 0;
     function step(now) {
       run = 0;
@@ -188,6 +225,7 @@
     dlg.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
     if (q.get('badge') === '1') setTimeout(open, 300);
+    }
   })();
 
   /* Terminal du bureau : il tape les rôles puis des loglines ----------------- */

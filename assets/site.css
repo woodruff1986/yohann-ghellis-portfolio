@@ -222,6 +222,23 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
 .tag-close:hover{background:#f1f4ef;color:var(--encre)}
 .tag-close:focus-visible{outline-color:var(--laiton)}
 
+/* Badge 3D : le canevas remplace le dessin CSS, le bouton reste (invisible) par-dessus la carte */
+.tag.d3 .swing{transform:none}
+.tag.d3 .cord,.tag.d3 .pass{visibility:hidden}
+.tag.d3 .tag-card{position:absolute;left:0;top:0;height:calc(var(--w)*1.56);margin:0;transform-origin:50% 50%;z-index:3;cursor:grab;transition:none;filter:none}
+.tag.d3 .tag-card:focus-visible{outline-offset:5px;border-radius:10px}
+.tag.d3 .swing{position:relative;z-index:3}
+.tag-gl{display:block;pointer-events:none;z-index:2;max-width:none}
+.tag-grab,.tag-grab *{cursor:grabbing!important;user-select:none}
+.tag-stage{display:none}
+.tag-dialog.d3{width:100vw;height:100vh;height:100dvh;max-width:none;perspective:none;overflow:hidden}
+.tag-dialog.d3 .tag-stage{display:block;position:fixed;inset:0;cursor:grab;touch-action:none}
+.tag-dialog.d3 .flip{position:absolute;left:50%;bottom:calc(max(1.4rem,env(safe-area-inset-bottom)) + 3.4rem);width:min(270px,78vw);margin-left:calc(min(270px,78vw)/-2)}
+.tag-dialog.d3 .pass{background:none;box-shadow:none;padding:0}
+.tag-dialog.d3 .pass>:not(.btn){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.tag-dialog.d3 .tag-close{position:absolute;left:50%;bottom:max(1.1rem,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;border-color:transparent}
+.tag-dialog.d3 .flip,.tag-dialog.d3 .tag-close{opacity:0;transition:opacity .3s}
+.tag-dialog.d3.ready .flip,.tag-dialog.d3.ready .tag-close{opacity:1}
 
 /* Registre des expériences */
 .group{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:1.5rem clamp(1.5rem,4vw,3rem)}
