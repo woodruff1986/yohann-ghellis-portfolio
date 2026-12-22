@@ -146,7 +146,7 @@
   (function () {
     var f = q.get('moi'); if (f === '0' || reduced || shot || !('IntersectionObserver' in window)) return;
     document.querySelectorAll('canvas[data-moi]').forEach(function (cv) {
-      var room = cv.closest('.room'), v = null, gl = null, on = false, timer = 0, playing = false, fails = 0;
+      var room = cv.closest('.room'), v = null, gl = null, on = false, timer = 0, playing = false, ready = false, fails = 0;
       function make() {
         gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return false;
         var sh = function (t, src) { var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, p = gl.createProgram();
@@ -155,7 +155,8 @@
         gl.linkProgram(p); gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
-        v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.src = cv.getAttribute('data-moi');
+        v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
+        fetch(cv.getAttribute('data-moi')).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); ready = true; }).catch(function () { fails = 9; });
         v.addEventListener('ended', stop); return true;
       }
       function paint() { if (!playing) return; if (v.readyState >= 2 && v.currentTime > 0) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLES, 0, 3); cv.classList.add('la'); } requestAnimationFrame(paint); }
@@ -163,6 +164,7 @@
       function show() {
         timer = 0; if (!on || document.hidden || playing) { plan(); return; }
         if (!v && !make()) return;
+        if (!ready) { if (fails < 9) timer = setTimeout(show, 700); return; }
         playing = true; try { v.currentTime = 0; } catch (e) {}
         var p = v.play(); if (p && p.then) p.then(paint, function () { playing = false; if (++fails < 3) plan(); }); else paint();
       }
