@@ -74,6 +74,11 @@ main.swap{opacity:0}
 @keyframes lampe-on{0%{opacity:.75}16%{opacity:.08}30%{opacity:.9}44%{opacity:.3}60%,100%{opacity:1}}
 .tasse-cv{left:56.771%;top:67.593%;width:18.229%;height:25.926%;visibility:hidden}
 .tasse-cv.la{visibility:visible}
+.props.renverse .postit-tasse{animation:envol 1.25s cubic-bezier(.3,.5,.4,1) forwards}
+.props.releve .postit-tasse{animation:recolle .45s ease-out}
+@keyframes envol{0%{transform:rotate(var(--rot));opacity:1}18%{transform:translate(1.2cqw,-1.6cqw) rotate(24deg);opacity:1}45%{transform:translate(4.2cqw,-2.6cqw) rotate(-38deg) rotateY(55deg);opacity:1}72%{transform:translate(7.4cqw,-.6cqw) rotate(70deg) rotateY(-40deg);opacity:1}100%{transform:translate(10.5cqw,2.6cqw) rotate(150deg) rotateY(30deg);opacity:0}}
+@keyframes recolle{0%{opacity:0;transform:translateY(-.5cqw) rotate(var(--rot))}100%{opacity:1;transform:rotate(var(--rot))}}
+@media (prefers-reduced-motion:reduce){.props.renverse .postit-tasse{animation:none;opacity:0}.props.releve .postit-tasse{animation:none}}
 .hot{pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;border-radius:12%}
 .hot:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px rgba(10,20,40,.55)}
 .lampe-btn{left:46.6%;top:48.6%;width:7.6%;height:19.6%}

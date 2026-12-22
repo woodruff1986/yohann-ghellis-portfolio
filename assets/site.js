@@ -164,13 +164,13 @@
       function show() {
         timer = 0; if (!on || document.hidden || playing) { plan(); return; }
         if (!v && !make()) return;
-        if (!ready) { if (fails < 9) timer = setTimeout(show, 700); return; }
+        if (!ready) { if (fails < 9) timer = setTimeout(show, 150); return; }
         playing = true; try { v.currentTime = 0; } catch (e) {}
         var p = v.play(); if (p && p.then) p.then(paint, function () { playing = false; if (++fails < 3) plan(); }); else paint();
       }
-      function plan(first) { if (timer || !on) return; timer = setTimeout(show, f === '1' ? 1200 : first ? 3500 + Math.random() * 2500 : 16000 + Math.random() * 20000); }
+      function plan(first) { if (timer || !on) return; timer = setTimeout(show, f === '1' ? 1200 : first ? 2000 : 16000 + Math.random() * 20000); }
       new IntersectionObserver(function (es) {
-        on = es[es.length - 1].isIntersecting; if (on) { if (!v && document.readyState === 'complete') make(); plan(true); } else { clearTimeout(timer); timer = 0; if (playing) stop(); }
+        on = es[es.length - 1].isIntersecting; if (on) { if (!v) make(); plan(true); } else { clearTimeout(timer); timer = 0; if (playing) stop(); }
       }, { rootMargin: '-25% 0px -25% 0px' }).observe(room);
     });
   })();
@@ -265,7 +265,7 @@
       else if (reduced) cv.classList.remove('la'); else { a0 = (performance.now() - t0) / 1000; tw = performance.now(); raf = requestAnimationFrame(frame); }
     }
     relight = function () { if (reduced) { lamp = box.classList.contains('allume') ? 1 : 0; if (down && got === 2) draw(20, 1); } else if (down && got === 2 && !raf) raf = requestAnimationFrame(frame); };
-    tb.addEventListener('click', function () { down = !down; tb.setAttribute('aria-pressed', down ? 'true' : 'false'); want = 1; load(); if (got === 2) go(); });
+    tb.addEventListener('click', function () { down = !down; box.classList.toggle('renverse', down); box.classList.toggle('releve', !down); tb.setAttribute('aria-pressed', down ? 'true' : 'false'); want = 1; load(); if (got === 2) go(); });
     ['pointerenter', 'focus', 'touchstart'].forEach(function (e) { tb.addEventListener(e, load, { passive: true }); });
     cv.cafe = function (t) { if (got === 2) { lamp = box.classList.contains('allume') ? 1 : 0; born = DRIP.map(function () { return -1; }); for (var z = .4; z < t; z += .05) { var pp = blob(z - .34); DRIP.forEach(function (e, n) { if (born[n] < 0 && hit(pp, e[0])) born[n] = z - .34; }); } cv.classList.add('la'); draw(t, 1); } return got; };   // pour les essais
   })();
