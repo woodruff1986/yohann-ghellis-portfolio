@@ -59,7 +59,7 @@ main.swap{opacity:0}
 /* Pièces ------------------------------------------------------------------ */
 .room{position:relative;height:170vh;height:170svh;clip-path:inset(0);background:var(--plafond)}
 .room.cover{height:190vh;height:190svh}
-.stage{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;overflow:hidden;visibility:hidden}
+.stage{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;overflow:hidden;overflow:clip;visibility:hidden}
 .room.on .stage,.no-js .stage{visibility:visible}
 .frame{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);width:max(100vw,177.78lvh);height:max(56.25vw,100lvh);transform:translate(-50%,-50%);container-type:size;--p:0;--mx:0;--my:0}
 .ly{position:absolute;inset:0;width:100%;height:100%;transform-origin:var(--vx,50%) var(--vy,47%);
