@@ -67,6 +67,12 @@ main.swap{opacity:0}
 .room.on .ly{will-change:transform}
 .ly{pointer-events:none}
 .tv-screen{pointer-events:auto}
+/* Statuette dorée sous la cloche (assets/statuette.js) ; l'image fixe sert de repli */
+.statuette{position:absolute;left:65.44%;top:44%;width:7.82%;height:29.4%;pointer-events:auto;cursor:grab;touch-action:pan-y}
+.statuette:active{cursor:grabbing}
+.statuette img,.statuette canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.statuette.on3d img{visibility:hidden}
+.cloche{position:absolute;left:62.65%;top:39%;width:13.4%;height:32.6%;border-radius:48% 48% 8% 8%/40% 40% 5% 5%;background:linear-gradient(90deg,transparent 8%,rgba(255,255,255,.2) 13%,rgba(255,255,255,.05) 20%,transparent 30%,transparent 74%,rgba(255,255,255,.1) 84%,transparent 92%)}
 .ly.sign{mix-blend-mode:multiply}
 .sign .t{position:absolute;left:var(--sx,50%);top:var(--sy,46%);transform:translate(-50%,-50%);white-space:nowrap;font-weight:600;font-stretch:125%;font-size:var(--fs);line-height:.94;letter-spacing:-.025em;color:var(--encre);text-align:center}
 .no-js .ly[data-srcset]{display:none}
@@ -550,8 +556,9 @@ html.night [data-room="mer"] .hang b{background:#e9edf1;color:#101c33}
   [data-room="plateau"] .near{--tx:calc(24% - 30%*var(--p))}
   [data-room="couloir"] .mid{--tx:calc(13.5% - 13%*var(--p));--s:calc(.8 + .6*var(--p))}
   [data-room="couloir"] .near{--tx:calc(-27% + 16%*var(--p))}
-  [data-room="vitrine"] .mid{--tx:calc(4% - 6%*var(--p))}
-  [data-room="vitrine"] .tv{--tx:calc(23% - 7%*var(--p))}
+  /* travelling : la télé d'abord, puis la statuette sous sa cloche */
+  [data-room="vitrine"] .mid{--q:clamp(0,calc((var(--p) - .42)*6.2),1);--tx:calc(6% - 30.5%*var(--q))}
+  [data-room="vitrine"] .tv{--q:clamp(0,calc((var(--p) - .42)*6.2),1);--tx:calc(23% - 42%*var(--q))}
   [data-room="mer"] .scene{--tx:calc(21% - 42%*var(--p));--s:calc(1.08 + .1*var(--p))}
   [data-room="vitrine"] .near{--tx:calc(34% - 26%*var(--p))}
   [data-room="formation"] .near{--tx:calc(-17% + 14%*var(--p))}

@@ -125,6 +125,21 @@
   }
   measure();
 
+  /* Statuette de la salle des Awards : 3D chargée à l'approche ------------- */
+  (function () {
+    var host = document.getElementById('statuette'), f = q.get('statuette');
+    if (!host || f === '0' || !('IntersectionObserver' in window)) return;
+    try { if (!document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: f !== '1' })) return; } catch (e) { return; }
+    var room = host.closest('.room'), io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; io.disconnect();
+      var u = function (p) { return new URL('assets/' + p, document.baseURI).href; };
+      import(u('statuette.js?v=1')).then(function (m) {
+        return m.mountStatuette({ host: host, room: room, model: u('statuette.bin?v=1'), face: u('statuette-visage.webp?v=1'), still: reduced || shot });
+      }).then(function () { host.classList.add('on3d'); }).catch(function () {});
+    }, { rootMargin: '1200px 0px' });
+    io.observe(room);
+  })();
+
   /* Badge à dragonne ----------------------------------------------------- */
   (function () {
     var tag = document.getElementById('tag'), swing = document.getElementById('tag-swing'), card = document.getElementById('tag-open');
@@ -139,7 +154,7 @@
     function fallback() { if (state) return; state = 2; tag.classList.remove('d3'); classic(); }
     function load() {
       setTimeout(fallback, 12000);
-      import(new URL('assets/badge3d.js?v=3', document.baseURI).href).then(function (m) {
+      import(new URL('assets/badge3d.js?v=4', document.baseURI).href).then(function (m) {
         if (state) return;
         return m.mountBadge({ tag: tag, card: card, dlg: dlg, stage: document.getElementById('tag-stage'), photo: 'assets/portrait-badge-cravate.webp', still: reduced || shot, fail: +q.get('badgefail') || 0,
           en: function () { return root.getAttribute('data-lang') === 'en'; },
