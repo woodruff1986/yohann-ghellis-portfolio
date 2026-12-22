@@ -19,7 +19,10 @@ function room() {                                        // la salle elle-même,
 }
 
 export async function mountStatuette(o) {
-  const buf = await (await fetch(o.model)).arrayBuffer(), dv = new DataView(buf);
+  let buf = null;                                                       // modèle compressé (gzip) quand le navigateur sait le décompresser
+  if (typeof DecompressionStream === 'function') try { const r = await fetch(o.model.replace('.bin', '.bin.gz')); if (r.ok) { const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); if (b.byteLength > 1e5) buf = b; } } catch (e) {}
+  if (!buf) buf = await (await fetch(o.model)).arrayBuffer();
+  const dv = new DataView(buf);
   if (dv.getUint32(0, true) !== 0x32415453) throw new Error('statuette');
   const nv = dv.getUint32(4, true), nt = dv.getUint32(8, true), nf = dv.getUint32(12, true), al = x => x + (4 - x % 4) % 4; let p = 16;
   const q = new Int16Array(buf, p, nv * 3); p = al(p + nv * 6); const uq = new Uint16Array(buf, p, nv * 2); p += nv * 4; const ao = new Uint8Array(buf, p, nv); p = al(p + nv);

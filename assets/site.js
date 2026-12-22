@@ -58,7 +58,7 @@
 
   function load(r) {
     if (r.loaded) return;
-    r.loaded = true;
+    r.loaded = true; if (r.lazy) r.lazy();
     r.el.querySelectorAll('img[data-srcset]').forEach(function (im) {
       im.sizes = im.getAttribute('data-sizes');
       im.srcset = im.getAttribute('data-srcset');
@@ -133,10 +133,10 @@
     var room = host.closest('.room'), io = new IntersectionObserver(function (es) {
       if (!es[0].isIntersecting) return; io.disconnect();
       var u = function (p) { return new URL('assets/' + p, document.baseURI).href; };
-      import(u('statuette.js?v=1')).then(function (m) {
+      import(u('statuette.js?v=2')).then(function (m) {
         return m.mountStatuette({ host: host, room: room, model: u('statuette.bin?v=2'), face: u('statuette-visage.webp?v=1'), still: reduced || shot });
       }).then(function () { host.classList.add('on3d'); }).catch(function () {});
-    }, { rootMargin: '1200px 0px' });
+    }, { rootMargin: '900px 0px' });
     io.observe(room);
   })();
 
@@ -146,26 +146,37 @@
   (function () {
     var f = q.get('moi'); if (f === '0' || reduced || shot || !('IntersectionObserver' in window)) return;
     document.querySelectorAll('canvas[data-moi]').forEach(function (cv) {
-      var room = cv.closest('.room'), v = null, gl = null, on = false, timer = 0, playing = false, ready = false, fails = 0;
+      var room = cv.closest('.room'), v = null, gl = null, on = false, timer = 0, playing = false, ready = false, fails = 0, glisse = +cv.getAttribute('data-glisse') || 0, uD = null, fresh = false, drawn = false, lastK = -1, retries = 0;
       function make() {
         gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return false;
         var sh = function (t, src) { var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, p = gl.createProgram();
         gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'));
-        gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;void main(){float y=clamp(u.y,.003,.997)*.5;float a=smoothstep(.03,.97,texture2D(t,vec2(u.x,y+.5)).g);vec3 c=texture2D(t,vec2(u.x,y)).rgb;gl_FragColor=vec4(min(c,vec3(a)),a);}'));
-        gl.linkProgram(p); gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;uniform float d;void main(){float x=u.x+d,y=clamp(u.y,.003,.997)*.5;float a=smoothstep(.03,.97,texture2D(t,vec2(x,y+.5)).g)*step(x,1.);vec3 c=texture2D(t,vec2(x,y)).rgb;gl_FragColor=vec4(min(c,vec3(a)),a);}'));
+        gl.linkProgram(p); gl.useProgram(p); uD = gl.getUniformLocation(p, 'd'); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
         v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
         fetch(cv.getAttribute('data-moi')).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); ready = true; }).catch(function () { fails = 9; });
         v.addEventListener('ended', stop); return true;
       }
-      function paint() { if (!playing) return; if (v.readyState >= 2 && v.currentTime > 0) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLES, 0, 3); cv.classList.add('la'); } requestAnimationFrame(paint); }
+      function paint() {                                                  // une image vidéo n'est envoyée à la carte graphique que quand elle change
+        if (!playing) return; var t = v.currentTime;
+        if (v.readyState >= 2 && t > 0) {
+          var k = glisse ? glisse * Math.pow(1 - Math.min(t / .5, 1), 2.6) : 0, neuf = fresh || !v.requestVideoFrameCallback;
+          if (!drawn && !neuf && t > .3 && retries < 3) { retries++; v.currentTime = 0; }   // page encore occupée : on reprend au début plutôt que de rater l'entrée
+          if (neuf) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); fresh = false; drawn = true; }
+          if (drawn && (neuf || k !== lastK)) { gl.uniform1f(uD, k); gl.drawArrays(gl.TRIANGLES, 0, 3); lastK = k; cv.classList.add('la'); }
+        }
+        requestAnimationFrame(paint);
+      }
+      function tick() { fresh = true; if (playing && v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); }
       function stop() { playing = false; cv.classList.remove('la'); if (v) v.pause(); plan(); }
       function show() {
         timer = 0; if (!on || document.hidden || playing) { plan(); return; }
         if (!v && !make()) return;
         if (!ready) { if (fails < 9) timer = setTimeout(show, 150); return; }
-        playing = true; try { v.currentTime = 0; } catch (e) {}
+        playing = true; fresh = drawn = false; lastK = -1; retries = 0; try { if (v.currentTime > 0) v.currentTime = 0; } catch (e) {}
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick);
         var p = v.play(); if (p && p.then) p.then(paint, function () { playing = false; if (++fails < 3) plan(); }); else paint();
       }
       function plan(first) { if (timer || !on) return; timer = setTimeout(show, f === '1' ? 1200 : first ? Math.max(0, 1000 - performance.now()) : 16000 + Math.random() * 20000); }
@@ -181,15 +192,18 @@
      Tout est dessiné dans un canevas posé sur la photo (repère : pixels du décor 3840 x 2160, origine 2180,1460). */
   (function () {
     var box = document.querySelector('.props'); if (!box) return;
+    var lampImg = box.querySelector('.lampe-on');
     var lb = box.querySelector('.lampe-btn'), tb = box.querySelector('.tasse-btn'), cv = box.querySelector('.tasse-cv');
-    var relight = function () {};
+    var relight = function () {}, lampSrc = function () { var s = lampImg && lampImg.getAttribute('data-src'); if (s) { lampImg.removeAttribute('data-src'); lampImg.src = s; } };
+    if (document.readyState === 'complete') setTimeout(lampSrc, 2500); else addEventListener('load', function () { setTimeout(lampSrc, 2500); });
+    if (lb) ['pointerenter', 'focus', 'touchstart', 'click'].forEach(function (e) { lb.addEventListener(e, lampSrc, { passive: true }); });
     if (lb) lb.addEventListener('click', function () { var o = !box.classList.contains('allume'); box.classList.toggle('allume', o); lb.setAttribute('aria-pressed', o ? 'true' : 'false'); relight(); });
     if (!tb || !cv || !cv.getContext) return;
     var g = cv.getContext('2d'), W = 700, H = 560, plate = new Image(), mug = new Image(), want = 0, got = 0, asked = false;
     var down = false, t0 = 0, raf = 0, tw = 0, a0 = 0;
     var PX = 450, PY = 208, MX = 436, MY = 46;                       // pivot (pied gauche de la tasse), coin de son image
     var A = [1, .221], B = [1, -.3];                                    // les deux directions du plateau
-    var lampImg = box.querySelector('.lampe-on'), lamp = 0, SAFE = [[0, 0], [700, 0], [700, 560], [0, 560]];
+    var lamp = 0, SAFE = [[0, 0], [700, 0], [700, 560], [0, 560]];
     var DRIP = [[172, 1.6, 74, 5.5], [214, 2.2, 38, 4.5], [118, 2.6, 96, 6], [246, 1.9, 22, 4], [146, 3, 30, 4.2]], born = [];
     var DESK = [[0, 199], [563, 323], [700, 282], [700, 60], [596, 70], [465, 104], [177, 157], [0, 131]];
     function load() { if (asked) return; asked = true; [[plate, 'assets/rooms/plateau-table.webp?v=1'], [mug, 'assets/rooms/plateau-tasse.webp?v=1']].forEach(function (x) { x[0].onload = function () { if (++got === 2 && want) go(); }; x[0].src = x[1]; }); }
@@ -297,7 +311,7 @@
         state = 1; tag.classList.add('d3-on'); dlg.classList.add('d3'); wire(api);
       }).catch(function () { fallback(); });
     }
-    var lo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { lo.disconnect(); load(); } }, { rootMargin: '1400px 0px' });
+    var lo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { lo.disconnect(); load(); } }, { rootMargin: '500px 0px' });
     lo.observe(tag);
     function wire(api) {
       var busy = false, closing = false;
@@ -493,7 +507,8 @@
     var rows = [].slice.call(document.querySelectorAll('#experiences .reg li')).map(function (li, i) { return { li: li, y: parseInt(li.querySelector('.y').textContent, 10) || 0, i: i }; })
       .sort(function (a, b) { return a.y - b.y || b.i - a.i; }).slice(-POS.length);
     var tip = document.createElement('div'); tip.className = 'tip'; var lit = -1, active = -1, btns = [], shownAt = 0;
-    box.style.setProperty('--on', 'url("' + new URL('assets/rooms/mer-on-' + ((window.devicePixelRatio || 1) * Math.max(innerWidth, innerHeight * 1.78) > 2500 ? 3200 : 1920) + '.webp', document.baseURI).href + '")');
+    rm.lazy = function () { box.style.setProperty('--on', 'url("' + new URL('assets/rooms/mer-on-' + (innerWidth > 1100 && (window.devicePixelRatio || 1) * Math.max(innerWidth, innerHeight * 1.78) > 2500 ? 3200 : 1920) + '.webp', document.baseURI).href + '")'); };
+    if (rm.loaded) rm.lazy();   // l'image des écrans allumés n'est demandée qu'à l'approche de la salle
     function label(k) { var r = rows[k]; return r ? [lt(r.li.querySelector('.y')), lt(r.li.querySelector('strong'))] : ['', '']; }
     function showTip(k) {
       if (active !== k) shownAt = Date.now();
