@@ -232,7 +232,7 @@ h3.lbl{font-weight:600;font-stretch:118%;font-size:1.12rem;letter-spacing:-.005e
 /* post-it "Clique ici !" collé à côté des objets cliquables du décor */
 .postit{position:absolute;width:var(--pw,5rem);height:var(--pw,5rem);display:grid;place-items:center;text-align:center;padding:.12em .2em 0;background:linear-gradient(176deg,#fcec86,#f6df5c 62%,#edd24c);color:#1b2a4d;font-family:"Caveat","Segoe Print","Bradley Hand",cursive;font-weight:700;font-size:calc(var(--pw,5rem)*.3);line-height:.92;transform:rotate(var(--rot,-5deg));box-shadow:0 1px 1px rgba(16,28,51,.2),0 .55em .7em -.42em rgba(16,28,51,.6);border-radius:1px 1px 2px 30%/1px 1px 2px 9%;pointer-events:none}
 .postit::before{content:"";position:absolute;inset:0 0 auto 0;height:20%;background:rgba(120,95,0,.06)}
-.tag-note{right:calc(100% + 1.7rem);top:calc(var(--cord) + 2.6rem);--pw:5.2rem}
+.tag-note{right:calc(100% + 1.7rem);top:calc(var(--cord) + 2.6rem);--pw:5.4rem;font-size:1.32rem}
 .tag-dialog{--w:min(340px,84vw,54vh);--w:min(340px,84vw,54svh);width:var(--w);max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;overflow:visible;perspective:1500px;color:var(--encre)}
 .tag-dialog::backdrop{background:rgba(13,24,46,.66);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .tag-dialog[open]::backdrop{animation:tagfade .45s both}
@@ -551,7 +551,7 @@ html.night [data-room="mer"] .hang b{background:#e9edf1;color:#101c33}
   .intro{grid-template-columns:1fr}
   .tag-space{display:none}
   .tag{--w:128px;--cord:44px;right:auto;left:calc(var(--gut) + 1rem)}
-  .tag-note{right:auto;left:calc(100% + 1.5rem);top:calc(var(--cord) + 2.2rem);--pw:4.6rem;--rot:5deg}
+  .tag-note{right:auto;left:calc(100% + 1.5rem);top:calc(var(--cord) + 2.2rem);--pw:4.8rem;--rot:5deg;font-size:1.18rem}
   #intro .intro{padding-top:calc(44px + 128px*1.42 + 60px - clamp(4.5rem,10vw,8.5rem) + 2.2rem)}
   .group,.two,.aw .first{grid-template-columns:1fr}
   .group>header{position:static}
