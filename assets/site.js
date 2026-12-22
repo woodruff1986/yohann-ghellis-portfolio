@@ -168,7 +168,7 @@
         playing = true; try { v.currentTime = 0; } catch (e) {}
         var p = v.play(); if (p && p.then) p.then(paint, function () { playing = false; if (++fails < 3) plan(); }); else paint();
       }
-      function plan(first) { if (timer || !on) return; timer = setTimeout(show, f === '1' ? 1200 : first ? 2000 : 16000 + Math.random() * 20000); }
+      function plan(first) { if (timer || !on) return; timer = setTimeout(show, f === '1' ? 1200 : first ? Math.max(0, 1000 - performance.now()) : 16000 + Math.random() * 20000); }
       new IntersectionObserver(function (es) {
         on = es[es.length - 1].isIntersecting; if (on) { if (!v) make(); plan(true); } else { clearTimeout(timer); timer = 0; if (playing) stop(); }
       }, { rootMargin: '-25% 0px -25% 0px' }).observe(room);
