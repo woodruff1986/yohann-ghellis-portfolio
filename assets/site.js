@@ -175,6 +175,101 @@
     });
   })();
 
+  /* Objets du bureau : la lampe s'allume, la tasse bleue se renverse et le café s'étale.
+     Tout est dessiné dans un canevas posé sur la photo (repère : pixels du décor 3840 x 2160, origine 2180,1460). */
+  (function () {
+    var box = document.querySelector('.props'); if (!box) return;
+    var lb = box.querySelector('.lampe-btn'), tb = box.querySelector('.tasse-btn'), cv = box.querySelector('.tasse-cv');
+    var relight = function () {};
+    if (lb) lb.addEventListener('click', function () { var o = !box.classList.contains('allume'); box.classList.toggle('allume', o); lb.setAttribute('aria-pressed', o ? 'true' : 'false'); relight(); });
+    if (!tb || !cv || !cv.getContext) return;
+    var g = cv.getContext('2d'), W = 700, H = 560, plate = new Image(), mug = new Image(), want = 0, got = 0, asked = false;
+    var down = false, t0 = 0, raf = 0, tw = 0, a0 = 0;
+    var PX = 450, PY = 208, MX = 436, MY = 46;                       // pivot (pied gauche de la tasse), coin de son image
+    var A = [1, .221], B = [1, -.3];                                    // les deux directions du plateau
+    var lampImg = box.querySelector('.lampe-on'), lamp = 0, SAFE = [[0, 0], [700, 0], [700, 560], [0, 560]];
+    var DRIP = [[172, 1.6, 74, 5.5], [214, 2.2, 38, 4.5], [118, 2.6, 96, 6], [246, 1.9, 22, 4], [146, 3, 30, 4.2]], born = [];
+    var DESK = [[0, 199], [563, 323], [700, 282], [700, 60], [596, 70], [465, 104], [177, 157], [0, 131]];
+    function load() { if (asked) return; asked = true; [[plate, 'assets/rooms/plateau-table.webp?v=1'], [mug, 'assets/rooms/plateau-tasse.webp?v=1']].forEach(function (x) { x[0].onload = function () { if (++got === 2 && want) go(); }; x[0].src = x[1]; }); }
+    function ease(x) { return x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x); }
+    function angle(t) {                                                 // chute, puis deux petits rebonds
+      if (t < .52) return -90 * Math.pow(t / .52, 2.5);
+      var u = t - .52; if (u < .2) return -90 + 9 * Math.sin(Math.PI * u / .2);
+      u -= .2; if (u < .13) return -90 + 3 * Math.sin(Math.PI * u / .13); return -90;
+    }
+    function blob(t) {                                                  // contour de la flaque, dans le plan du plateau
+      var k = ease(t / 3.8), k2 = ease((t - .3) / 5.5), pts = [], n = 56, i, f, r, u, v;
+      for (i = 0; i < n; i++) {
+        f = i / n * 6.2832;
+        r = (22 + 78 * k) * (1 + .17 * Math.sin(3 * f + 1.1) + .12 * Math.sin(5 * f + 4) + .06 * Math.sin(9 * f + 2.2));
+        u = Math.cos(f) * r * (1 + .35 * k2) - 62 * k - 22 * k2;        // le café file vers la gauche...
+        v = Math.sin(f) * r - 16 * k - 70 * k2 * (Math.sin(f) < 0 ? 1.2 : .12); // ...et vers le bord avant
+        pts.push([300 + u * A[0] * .8 + v * B[0] * .65, 206 + u * A[1] * .8 + v * B[1] * .65]);
+      }
+      return pts;
+    }
+    function hit(p, x) { return p.some(function (q) { return Math.abs(q[0] - x) < 9 && q[1] > 199 + q[0] * .2204 + 2; }); }
+    function trace(p) { var n = p.length, i, a, b; g.beginPath(); g.moveTo((p[n - 1][0] + p[0][0]) / 2, (p[n - 1][1] + p[0][1]) / 2); for (i = 0; i < n; i++) { a = p[i]; b = p[(i + 1) % n]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.closePath(); }
+    function poly(p) { g.beginPath(); p.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); g.closePath(); }
+    function draw(t, fade, tcf) {
+      var th = angle(t) * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), k = Math.min(1, -th / 1.5708), i, gr;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.drawImage(plate, 0, 0, W, H);
+      if (lamp > .01 && lampImg && lampImg.complete && lampImg.naturalWidth) { g.save(); poly(SAFE); g.clip(); g.globalAlpha = lamp; g.drawImage(lampImg, -540, -400, 980, 620); g.restore(); }
+      var tc = (tcf === undefined ? t : tcf) - .34;                                                 // le café sort quand la tasse penche assez
+      if (tc > 0 && fade > 0) {
+        var p = blob(tc);
+        g.save(); poly(DESK); g.clip(); trace(p); g.clip();
+        g.globalCompositeOperation = 'multiply'; g.globalAlpha = fade;
+        var cx = 0, cy = 0; p.forEach(function (q) { cx += q[0] / p.length; cy += q[1] / p.length; });
+        g.save(); g.translate(cx, cy); g.transform(1, .221, 1, -.3, 0, 0); gr = g.createRadialGradient(0, 0, 4, 0, 0, 150); gr.addColorStop(0, '#553319'); gr.addColorStop(.5, '#6e4424'); gr.addColorStop(1, '#8f6038'); g.fillStyle = gr; g.fillRect(-300, -300, 600, 600); g.restore();
+        [[13, .1], [9, .14], [5, .2]].forEach(function (w) { g.lineWidth = w[0]; g.strokeStyle = 'rgba(84,46,20,' + w[1] + ')'; trace(p); g.stroke(); });
+        g.globalCompositeOperation = 'screen'; g.globalAlpha = fade;      // reflets du plafond lumineux dans le café
+        [[150, 70, .34], [262, 20, .26], [84, 14, .18]].forEach(function (b) { g.save(); g.transform(1, .221, -1.3, .39, b[0], 160); gr = g.createLinearGradient(0, 0, b[1], 0); gr.addColorStop(0, 'rgba(232,238,228,0)'); gr.addColorStop(.35, 'rgba(232,238,228,' + b[2] + ')'); gr.addColorStop(.65, 'rgba(232,238,228,' + b[2] + ')'); gr.addColorStop(1, 'rgba(232,238,228,0)'); g.fillStyle = gr; g.fillRect(0, -80, b[1], 400); g.restore(); });
+        g.restore();
+        g.save(); poly(DESK); g.clip(); g.globalAlpha = fade;             // bord : liseré sombre devant, filet clair derrière
+        g.globalCompositeOperation = 'multiply'; g.lineWidth = 2; g.strokeStyle = 'rgba(70,38,16,.55)'; trace(p); g.stroke();
+        g.globalCompositeOperation = 'screen'; g.lineWidth = 1.3; g.strokeStyle = 'rgba(255,250,240,.5)'; g.translate(.8, -2); trace(p); g.stroke(); g.restore();
+        // coulures sur le chant du bureau, là où la flaque a passé le bord
+        g.save(); g.lineCap = 'round';
+        DRIP.forEach(function (e, n) {
+          var x = e[0], y = 199 + x * .2204; if (born[n] < 0 && hit(p, x)) born[n] = tc; if (born[n] < 0 || tc < born[n]) return;
+          var q = 1 - Math.exp(-(tc - born[n]) / e[1]), L = e[2] * q, w = e[3];
+          g.globalCompositeOperation = 'multiply'; g.globalAlpha = fade * .8; g.strokeStyle = '#7b4c29'; g.lineWidth = w; g.beginPath(); g.moveTo(x, y + 1); g.lineTo(x + .5, y + L); g.stroke();
+          g.fillStyle = '#6a3e1f'; g.beginPath(); g.ellipse(x + .5, y + L + w * .4, w * .72, w * 1.05, 0, 0, 6.2832); g.fill();
+          g.globalCompositeOperation = 'screen'; g.globalAlpha = fade * .55; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - w * .2, y + L + w * .1, w * .2, w * .42, 0, 0, 6.2832); g.fill();
+        });
+        g.restore();
+      }
+      // ombre de contact
+      var sx = 507 - 131 * k, rx = 64 + 20 * k;
+      g.save(); g.translate(sx, 210 + 2 * k); g.transform(1, .06, 0, .13, 0, 0); gr = g.createRadialGradient(0, 0, rx * .25, 0, 0, rx); gr.addColorStop(0, 'rgba(40,42,38,.34)'); gr.addColorStop(1, 'rgba(40,42,38,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 6.2832); g.fill(); g.restore();
+      // filet de café entre le bec et le plateau, pendant la chute
+      if (tc > 0 && t < .62 && tcf === undefined) {
+        var lx = PX + 2 * c + 138 * s, ly = PY + 2 * s - 138 * c, q2 = Math.min(1, tc / .14), gy = ly + (206 - ly) * q2;
+        g.save(); g.lineCap = 'round'; g.strokeStyle = '#4e2c14'; g.lineWidth = 6; g.beginPath(); g.moveTo(lx, ly); g.quadraticCurveTo(lx - 10, (ly + gy) / 2, lx - 16, gy); g.stroke();
+        g.strokeStyle = 'rgba(255,240,220,.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(lx - 1.5, ly + 2); g.quadraticCurveTo(lx - 11.5, (ly + gy) / 2, lx - 17, gy - 2); g.stroke(); g.restore();
+      }
+      g.save(); g.translate(PX - 5 * k, PY); g.rotate(th); g.drawImage(mug, MX - PX, MY - PY); g.restore();
+    }
+    function frame(now) {
+      raf = 0; var t = Math.max(0, (now - t0) / 1000), tg = box.classList.contains('allume') ? 1 : 0; lamp += (tg - lamp) * .22; if (Math.abs(tg - lamp) < .01) lamp = tg;
+      if (down) { draw(t, 1); if (t < 12 || lamp !== tg) raf = requestAnimationFrame(frame); return; }
+      var u = (now - tw) / 420, e = ease(u);                            // on la redresse : la tasse remonte, le café s'efface
+      draw(Math.min(a0, .52) * (1 - e), 1 - e, a0);
+      if (u < 1) raf = requestAnimationFrame(frame); else cv.classList.remove('la');
+    }
+    function go() {
+      want = 0; cancelAnimationFrame(raf); cv.classList.add('la');
+      lamp = box.classList.contains('allume') ? 1 : 0;
+      if (down) { born = DRIP.map(function () { return -1; }); t0 = performance.now() - (reduced ? 20000 : 0); draw(reduced ? 20 : 0, 1); if (!reduced) raf = requestAnimationFrame(frame); }
+      else if (reduced) cv.classList.remove('la'); else { a0 = (performance.now() - t0) / 1000; tw = performance.now(); raf = requestAnimationFrame(frame); }
+    }
+    relight = function () { if (reduced) { lamp = box.classList.contains('allume') ? 1 : 0; if (down && got === 2) draw(20, 1); } else if (down && got === 2 && !raf) raf = requestAnimationFrame(frame); };
+    tb.addEventListener('click', function () { down = !down; tb.setAttribute('aria-pressed', down ? 'true' : 'false'); want = 1; load(); if (got === 2) go(); });
+    ['pointerenter', 'focus', 'touchstart'].forEach(function (e) { tb.addEventListener(e, load, { passive: true }); });
+    cv.cafe = function (t) { if (got === 2) { lamp = box.classList.contains('allume') ? 1 : 0; born = DRIP.map(function () { return -1; }); for (var z = .4; z < t; z += .05) { var pp = blob(z - .34); DRIP.forEach(function (e, n) { if (born[n] < 0 && hit(pp, e[0])) born[n] = z - .34; }); } cv.classList.add('la'); draw(t, 1); } return got; };   // pour les essais
+  })();
+
   /* Badge à dragonne ----------------------------------------------------- */
   (function () {
     var tag = document.getElementById('tag'), swing = document.getElementById('tag-swing'), card = document.getElementById('tag-open');
