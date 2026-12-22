@@ -138,15 +138,15 @@
     tag.classList.add('d3');
     function fallback() { if (state) return; state = 2; tag.classList.remove('d3'); classic(); }
     function load() {
-      setTimeout(fallback, 9000);
-      import(new URL('assets/badge3d.js', document.baseURI).href).then(function (m) {
+      setTimeout(fallback, 12000);
+      import(new URL('assets/badge3d.js?v=3', document.baseURI).href).then(function (m) {
         if (state) return;
-        return m.mountBadge({ tag: tag, card: card, dlg: dlg, stage: document.getElementById('tag-stage'), photo: 'assets/portrait-badge-cravate.webp', still: reduced || shot,
+        return m.mountBadge({ tag: tag, card: card, dlg: dlg, stage: document.getElementById('tag-stage'), photo: 'assets/portrait-badge-cravate.webp', still: reduced || shot, fail: +q.get('badgefail') || 0,
           en: function () { return root.getAttribute('data-lang') === 'en'; },
           hooks: { lang: function (f) { langHooks.push(f); }, scroll: function (f) { onScrollDelta = f; } } });
       }).then(function (api) {
         if (!api) return;
-        if (state) return;
+        if (state) { api.destroy(); return; }
         state = 1; tag.classList.add('d3-on'); dlg.classList.add('d3'); wire(api);
       }).catch(function () { fallback(); });
     }
@@ -245,7 +245,7 @@
         '> modulor|When your neighbour is a killer, the danger isn’t at your door, it’s on the other side of the wall.',
         '> maire courage|Mother of one teen, mayor of a thousand big kids.',
         '> ropes|Émilie infiltrates a secret Paris of rope and desire to find her missing husband.',
-        '> élisabeth|The first resistor was a woman.']
+        '> élisabeth|The first Resistance fighter was a woman.']
     };
     function wrap(str) {
       var out = [];

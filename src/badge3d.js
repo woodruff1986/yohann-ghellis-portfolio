@@ -3,14 +3,14 @@
    Compiler : voir src/README.md */
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Shape, Path, ShapeGeometry, ExtrudeGeometry, PlaneGeometry,
-  CylinderGeometry, SphereGeometry, TubeGeometry, BoxGeometry, BufferGeometry, BufferAttribute, CatmullRomCurve3,
-  MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, NoColorSpace, RepeatWrapping,
+  Texture, DataTexture, LinearFilter, LinearMipmapLinearFilter, CylinderGeometry, SphereGeometry, TubeGeometry, BoxGeometry, BufferGeometry, BufferAttribute, CatmullRomCurve3,
+  MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial, SRGBColorSpace, NoColorSpace, RepeatWrapping,
   PMREMGenerator, DirectionalLight, Color, Vector2, Vector3, Quaternion, Plane, CustomBlending, SrcAlphaFactor, OneFactor, ZeroFactor, DoubleSide, BackSide, NeutralToneMapping
 } from 'three';
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };   // canevas en mémoire centrale : certains pilotes transmettent du noir sinon
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 /* ---- Textures ---- */
@@ -23,7 +23,15 @@ function heightToNormal(h, w, hh, k) {
   }
   x.putImageData(im, 0, 0); return c;
 }
-function tex(c, srgb, aniso) { const t = new CanvasTexture(c); t.colorSpace = srgb ? SRGBColorSpace : NoColorSpace; t.anisotropy = aniso || 8; return t; }
+function tex(c, srgb, aniso, viaImage) {
+  let t;
+  if (viaImage) t = new Texture(viaImage);
+  else {                                                  // pixels copiés un à un (lignes retournées), sans passer par le canevas
+    const w = c.width, h = c.height, a = c.getContext('2d').getImageData(0, 0, w, h).data, d = new Uint8Array(a.length), l = w * 4;
+    for (let j = 0; j < h; j++) d.set(a.subarray(j * l, j * l + l), (h - 1 - j) * l);
+    t = new DataTexture(d, w, h); t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.unpackAlignment = 4;
+  }
+  t.needsUpdate = true; t.colorSpace = srgb ? SRGBColorSpace : NoColorSpace; t.anisotropy = aniso || 8; return t; }
 /* film plastique : grandes ondulations molles */
 function filmNormal() {
   const w = 256, h = new Float32Array(w * w), P = Math.PI * 2 / w, k = [];
@@ -127,7 +135,14 @@ export async function mountBadge(o) {
   const body = new Group(), clip = new Group(); root.add(body, clip);
   const cardY = -SH / 2 + .05 + CH / 2;
   const edge = new MeshStandardMaterial({ color: 0xf1f1ec, roughness: .5 });
-  const fTex = tex(face(img, o.en()), true, aniso), bTex = tex(backFace(o.en()), true, aniso);
+  let mode = 0; const q3 = o.fail || 0;                 // o.fail : essais, simule les pannes
+  const load = async c => { const i = new Image(); i.src = c.toDataURL('image/png'); await i.decode(); return i; };
+  const skin = async () => {
+    const f = face(img, o.en()), b = backFace(o.en()); if (mode < q3) { const x = f.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 9999, 9999); }
+    return mode ? [tex(f, true, aniso, await load(f)), tex(b, true, aniso, await load(b))] : [tex(f, true, aniso), tex(b, true, aniso)];
+  };
+  const [fTex, bTex] = await skin();
+  const dress = async () => { const t = await skin(); [front, back].forEach((m, i) => { const old = m.material.map; m.material.map = t[i]; m.material.needsUpdate = true; old.dispose(); }); };
   const print = m => new MeshPhysicalMaterial({ map: m, roughness: .42, clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: .95 });
   const cg = new ExtrudeGeometry(rrShape(CW, CH, .042), { depth: .008, bevelEnabled: true, bevelSize: .0025, bevelThickness: .0025, bevelSegments: 2, curveSegments: 10 });
   const core = new Mesh(cg, edge); core.position.set(0, cardY, -.004);
@@ -308,6 +323,7 @@ export async function mountBadge(o) {
   }
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   function step(now) {
+    if (frozen) { raf = 0; return; }
     raf = 0; const el = now - last, dt = Math.min(.034, el / 1000 || .016); last = now;
     if (el > 32 && slow < 25 && ++slow === 25) sizeCanvas();
     if (dlgOn) {
@@ -327,6 +343,14 @@ export async function mountBadge(o) {
   const kick = (x, y, z) => { calm = 0; XV.x += x * W; OM.y += y; XV.z += (z || 0) * W; go(); };
 
   tag.appendChild(canvas); canvas.badge = { sub, draw, place, energy, X, Q, view, size: () => [W, CORD, H0], drop: () => { tall = true; sizeCanvas(); place('drop'); draw(); }, freeze: v => { frozen = v; } }; measure(); settle();
+  /* contrôle : on relit la zone blanche de la carte ; si elle sort noire, autre méthode, sinon badge classique */
+  const seen = () => {
+    draw(); const gl = R.getContext(), k = R.getPixelRatio(), n = 8, px = new Uint8Array(n * n * 4);
+    gl.readPixels(Math.round((view.x + X.x) * k) - 4, Math.round((ch - view.y + X.y + (cardY - CH / 2 + .16) * W) * k) - 4, n, n, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let m = 0; for (let i = 0; i < px.length; i += 4) m += px[i] + px[i + 1] + px[i + 2]; return m / (n * n * 3);
+  };
+  canvas.badge.seen = seen;
+  if (seen() < 110) { mode = 1; await dress(); if (seen() < 110) { canvas.remove(); card.style.transform = ''; R.dispose(); throw new Error('badge 3D noir'); } }
   if (!still) { canvas.style.visibility = 'hidden'; }
   function drop() { dropped = true; tall = true; sizeCanvas(); place('drop'); canvas.style.visibility = ''; calm = 0; go(); }
   let nudges = 0;
@@ -334,7 +358,7 @@ export async function mountBadge(o) {
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !dlgOn) inView = false; else if (dropped) { inView = true; go(); } }).observe(canvas);
   if (!still) setInterval(() => { if (inView && !dlgOn && !document.hidden && nudges < 3 && !raf) { nudges++; kick((Math.random() < .5 ? -1 : 1) * .5, (Math.random() - .5) * 2.4, .15); } }, 6500);
   addEventListener('resize', () => { const w = W; measure(); if (w !== W) settle(); else draw(); if (dropped || still) go(); });
-  hooks.lang(() => { fTex.image = face(img, o.en()); fTex.needsUpdate = true; bTex.image = backFace(o.en()); bTex.needsUpdate = true; draw(); });
+  hooks.lang(() => { dress().then(draw); });
   hooks.scroll(dy => { if (inView && !dlgOn && dropped) { const d = clamp(dy, -90, 90); calm = 0; XV.x += d * W * .0035; XV.z += Math.abs(d) * W * .003; OM.y += d * .012; go(); } });
 
   /* ---- Souris : attraper, lancer, incliner ---- */
@@ -359,6 +383,7 @@ export async function mountBadge(o) {
   addEventListener('pointermove', e => { if (grab.on && !dlgOn) move(e); }); addEventListener('pointerup', end); addEventListener('pointercancel', end);
 
   return {
+    destroy() { frozen = true; cancelAnimationFrame(raf); canvas.remove(); card.style.transform = ''; R.dispose(); },
     snap() { fly = null; grab.on = false; root0(); if (dlgOn) { dlgOn = false; tag.appendChild(canvas); sizeCanvas(); settle(); go(); } },
     dragged: () => wasDrag,
     open(done) {
