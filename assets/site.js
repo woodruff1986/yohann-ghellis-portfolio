@@ -56,9 +56,14 @@
   });
   var vh = innerHeight, mx = 0, my = 0, mxT = 0, myT = 0, raf = 0, lastY = window.scrollY || 0, onScrollDelta = null;
 
+  /* Images demandées par le script : en AVIF quand le navigateur le lit, sinon en WebP */
+  var avif = false, pic = function (u) { return avif ? u.replace('.webp', '.avif') : u; };
+  (function () { var t = new Image(); t.onload = function () { avif = t.width === 2; }; t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKG1kYXQSAAoIGAA2iAhoNCAyEhxHh4Xd0000wsAAAJA1jhblIg=='; })();
+
   function load(r) {
     if (r.loaded) return;
     r.loaded = true; if (r.lazy) r.lazy();
+    r.el.querySelectorAll('source[data-srcset]').forEach(function (s) { s.sizes = s.getAttribute('data-sizes') || ''; s.srcset = s.getAttribute('data-srcset'); });
     r.el.querySelectorAll('img[data-srcset]').forEach(function (im) {
       im.sizes = im.getAttribute('data-sizes');
       im.srcset = im.getAttribute('data-srcset');
@@ -195,7 +200,7 @@
     var box = document.querySelector('.props'); if (!box) return;
     var lampImg = box.querySelector('.lampe-on');
     var lb = box.querySelector('.lampe-btn'), tb = box.querySelector('.tasse-btn'), cv = box.querySelector('.tasse-cv');
-    var relight = function () {}, lampSrc = function () { var s = lampImg && lampImg.getAttribute('data-src'); if (s) { lampImg.removeAttribute('data-src'); lampImg.src = s; } };
+    var relight = function () {}, lampSrc = function () { var s = lampImg && lampImg.getAttribute('data-src'); if (s) { lampImg.removeAttribute('data-src'); lampImg.src = pic(s); } };
     if (document.readyState === 'complete') setTimeout(lampSrc, 2500); else addEventListener('load', function () { setTimeout(lampSrc, 2500); });
     if (lb) ['pointerenter', 'focus', 'touchstart', 'click'].forEach(function (e) { lb.addEventListener(e, lampSrc, { passive: true }); });
     if (lb) lb.addEventListener('click', function () { var o = !box.classList.contains('allume'); box.classList.toggle('allume', o); lb.setAttribute('aria-pressed', o ? 'true' : 'false'); relight(); });
@@ -207,7 +212,7 @@
     var lamp = 0, SAFE = [[0, 0], [700, 0], [700, 560], [0, 560]];
     var DRIP = [[172, 1.6, 74, 5.5], [214, 2.2, 38, 4.5], [118, 2.6, 96, 6], [246, 1.9, 22, 4], [146, 3, 30, 4.2]], born = [];
     var DESK = [[0, 199], [563, 323], [700, 282], [700, 60], [596, 70], [465, 104], [177, 157], [0, 131]];
-    function load() { if (asked) return; asked = true; [[plate, 'assets/rooms/plateau-table.webp?v=1'], [mug, 'assets/rooms/plateau-tasse.webp?v=1']].forEach(function (x) { x[0].onload = function () { if (++got === 2 && want) go(); }; x[0].src = x[1]; }); }
+    function load() { if (asked) return; asked = true; [[plate, pic('assets/rooms/plateau-table.webp?v=1')], [mug, pic('assets/rooms/plateau-tasse.webp?v=1')]].forEach(function (x) { x[0].onload = function () { if (++got === 2 && want) go(); }; x[0].src = x[1]; }); }
     function ease(x) { return x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x); }
     function angle(t) {                                                 // chute, puis deux petits rebonds
       if (t < .52) return -90 * Math.pow(t / .52, 2.5);
@@ -508,7 +513,7 @@
     var rows = [].slice.call(document.querySelectorAll('#experiences .reg li')).map(function (li, i) { return { li: li, y: parseInt(li.querySelector('.y').textContent, 10) || 0, i: i }; })
       .sort(function (a, b) { return a.y - b.y || b.i - a.i; }).slice(-POS.length);
     var tip = document.createElement('div'); tip.className = 'tip'; var lit = -1, active = -1, btns = [], shownAt = 0;
-    rm.lazy = function () { box.style.setProperty('--on', 'url("' + new URL('assets/rooms/mer-on-' + (innerWidth > 1100 && (window.devicePixelRatio || 1) * Math.max(innerWidth, innerHeight * 1.78) > 2500 ? 3200 : 1920) + '.webp', document.baseURI).href + '")'); };
+    rm.lazy = function () { box.style.setProperty('--on', 'url("' + new URL(pic('assets/rooms/mer-on-' + (innerWidth > 1100 && (window.devicePixelRatio || 1) * Math.max(innerWidth, innerHeight * 1.78) > 2500 ? 3200 : 1920) + '.webp'), document.baseURI).href + '")'); };
     if (rm.loaded) rm.lazy();   // l'image des écrans allumés n'est demandée qu'à l'approche de la salle
     function label(k) { var r = rows[k]; return r ? [lt(r.li.querySelector('.y')), lt(r.li.querySelector('strong'))] : ['', '']; }
     function showTip(k) {

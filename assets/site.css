@@ -66,6 +66,7 @@ main.swap{opacity:0}
   transform:translate3d(calc(var(--tx,0%) + var(--mx)*var(--k,0)*1%),calc(var(--ty,0%) + var(--my)*var(--k,0)*.6%),0) scale(var(--s,1))}
 .room.on .ly{will-change:transform}
 .ly{pointer-events:none}
+picture{display:contents}
 .tv-screen{pointer-events:auto}
 /* Apparitions : Yohann filmé, détouré (assets/moi), glissé entre deux plans du décor */
 .props>*{position:absolute}
