@@ -67,6 +67,11 @@ main.swap{opacity:0}
 .room.on .ly{will-change:transform}
 .ly{pointer-events:none}
 .tv-screen{pointer-events:auto}
+/* Apparitions : Yohann filmé, détouré (assets/moi), glissé entre deux plans du décor */
+.moi canvas{position:absolute;display:block;visibility:hidden}
+.moi canvas.la{visibility:visible}
+.moi-coucou{left:12.4%;top:33%;width:20%;height:40%}
+.moi-comptoir{left:44.5%;top:46.15%;width:10.8%;height:auto;transform-origin:50% 100%;transform:rotate(-1deg)}
 /* Statuette dorée sous la cloche (assets/statuette.js) ; l'image fixe sert de repli */
 .statuette{position:absolute;left:65.44%;top:44%;width:7.82%;height:29.4%;pointer-events:auto;cursor:grab;touch-action:pan-y}
 .statuette:active{cursor:grabbing}
@@ -553,6 +558,7 @@ html.night [data-room="mer"] .hang b{background:#e9edf1;color:#101c33}
   [data-room="formation"] .sign{--fs:3.2cqw}
   html[data-lang="en"] [data-room="formation"] .sign{--fs:2.6cqw}
   [data-room="plateau"] .mid{--tx:-9%}
+  .moi-coucou{left:14.7%;top:49.5%;width:12%;height:24%}
   [data-room="plateau"] .near{--tx:calc(24% - 30%*var(--p))}
   [data-room="couloir"] .mid{--tx:calc(13.5% - 13%*var(--p));--s:calc(.8 + .6*var(--p))}
   [data-room="couloir"] .near{--tx:calc(-27% + 16%*var(--p))}
