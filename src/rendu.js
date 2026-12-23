@@ -52,7 +52,7 @@ export class Rendu {
 }
 function halton(i, b) { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
 
-const pixels = async (url, w, h) => { const im = new Image(); im.src = url; await im.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, o = new Uint8Array(d.length), l = w * 4; for (let j = 0; j < h; j++) o.set(d.subarray(j * l, j * l + l), (h - 1 - j) * l); return o; };
+const pixels = async (url, w, h) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = url; await im.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, o = new Uint8Array(d.length), l = w * 4; for (let j = 0; j < h; j++) o.set(d.subarray(j * l, j * l + l), (h - 1 - j) * l); return o; };
 
 /* La photo est projetée sur les murs d'une pièce depuis le point de vue de l'appareil, puis ses hautes lumières sont redéployées (HDR) : l'objet reflète son vrai décor.
    Derrière le visiteur, la pièce est repliée en miroir. */

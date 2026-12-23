@@ -5,9 +5,8 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Shape, Path, ShapeGeometry, ExtrudeGeometry, PlaneGeometry,
   Texture, DataTexture, LinearFilter, LinearMipmapLinearFilter, CylinderGeometry, SphereGeometry, TubeGeometry, BoxGeometry, BufferGeometry, BufferAttribute, CatmullRomCurve3,
   MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial, SRGBColorSpace, NoColorSpace, RepeatWrapping,
-  PMREMGenerator, DirectionalLight, Color, Vector2, Vector3, Quaternion, Plane, CustomBlending, SrcAlphaFactor, OneFactor, ZeroFactor, DoubleSide, PCFShadowMap
+  PMREMGenerator, DirectionalLight, Color, Vector2, Vector3, Quaternion, Plane, CustomBlending, SrcAlphaFactor, OneFactor, ZeroFactor, DoubleSide, BackSide, NeutralToneMapping
 } from 'three';
-import { Rendu, photoEnv } from './rendu.js';
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -98,13 +97,15 @@ function filmMask(sh, slot) {
   x.fillStyle = '#000'; rr(x, w * .372, (sh / 2 - slot - .027) * w, w * .256, .054 * w, .027 * w); x.fill(); return c;
 }
 /* Pièce fictive qui sert d'éclairage : la même trame de néons que le plafond du site */
-async function envScene(url) {
-  const s = await photoEnv(url, { room: [34, 8, 24], f: .72, v: .52, gain: .95, hdr: 6, sat: .35 });
-  for (let i = -3; i <= 3; i++) for (let j = 0; j <= 4; j++) s.panneau(2.1, 1.9, i * 2.7, 3.93, j * 2.6, Math.PI / 2, 0, (i + j * 3) % 7 === 0 ? [1.4, 1.4, 1.3] : [5.1, 5.1, 4.95]);   // plafond lumineux au-dessus du visiteur (hors champ de la photo)
-  s.panneau(34, 8, 0, 0, 11.9, 0, 0, [.07, .08, .075]);                                                    // derrière le visiteur : cloisons dans la pénombre
-  for (let k = 0; k < 3; k++) s.panneau(1.5, 4.6, -5.6 + k * 1.75, .9, 11.7, 0, 0, [9, 9.2, 9.6]);   // baie vitrée derrière le visiteur
-  s.panneau(3.4, 3.6, -9.6, 1.9, 11.6, 0, 0, [15, 15.4, 16]); s.panneau(1.6, 3.6, -13, 1.9, 11.6, 0, 0, [11, 11.3, 12]);          // grande fenêtre : son reflet glisse sur le film quand le badge bouge
-  s.panneau(1.7, 5, 6, -.8, 11.7, 0, 0, [.16, .09, .05]);                                               // porte en noyer
+function envScene() {
+  const s = new Scene(), box = new Mesh(new BoxGeometry(20, 8, 24), new MeshBasicMaterial({ color: new Color(.60, .60, .585), side: BackSide })); s.add(box);
+  const add = (w, h, x, y, z, rx, ry, c) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: c, side: DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); s.add(m); };
+  const lamp = new Color(5.1, 5.1, 4.95);
+  for (let i = -3; i <= 3; i++) for (let j = -4; j <= 4; j++) add(2.1, 1.9, i * 2.7, 3.95, j * 2.6, Math.PI / 2, 0, (i + j * 3) % 7 === 0 ? new Color(1.4, 1.4, 1.3) : lamp);
+  add(20, 24, 0, -3.95, 0, Math.PI / 2, 0, new Color(.27, .28, .24));                 // moquette
+  add(20, 3.1, 0, -2.4, 11.8, 0, 0, new Color(.16, .19, .18));                       // cloisons au fond
+  for (let k = 0; k < 3; k++) add(1.5, 4.6, -5.6 + k * 1.75, .9, 11.7, 0, 0, new Color(6.4, 6.6, 7));                     // baie vitrée derrière le visiteur
+  add(1.7, 5, 6, -.8, 11.7, 0, 0, new Color(.16, .09, .05));                         // porte en noyer
   return s;
 }
 
@@ -118,16 +119,15 @@ function uvFit(g, w, h, oy = 0) { const p = g.attributes.position, u = g.attribu
 
 export async function mountBadge(o) {
   const { tag, card, dlg, stage, hooks } = o, still = o.still;
-  const img = new Image(); img.src = o.photo; await img.decode();
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.src = o.photo; await img.decode();
   try { await Promise.all([document.fonts.load('650 40px Archivo'), document.fonts.load('500 40px "IBM Plex Mono"')]); } catch (e) {}
   const canvas = document.createElement('canvas'); canvas.className = 'tag-gl'; canvas.setAttribute('aria-hidden', 'true');
-  const R = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
-  const doux = matchMedia('(pointer: coarse)').matches, F = new Rendu(R, { samples: doux ? 2 : 4, tone: 'neutral', exposure: 1, bloom: .07, seuil: 1.4 }); if (!F.ok) throw new Error('pas de HDR');
-  R.shadowMap.enabled = true; R.shadowMap.type = PCFShadowMap; R.shadowMap.autoUpdate = false; R.localClippingEnabled = true; R.setClearColor(0, 0);
+  const R = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  R.toneMapping = NeutralToneMapping; R.toneMappingExposure = 1; R.localClippingEnabled = true; R.setClearColor(0, 0);
   const aniso = Math.min(8, R.capabilities.getMaxAnisotropy());
   const S = new Scene(), root = new Group(); S.add(root);
-  const pm = new PMREMGenerator(R); S.environment = pm.fromScene(await envScene(o.env), .008, .1, 60).texture; pm.dispose(); S.environmentIntensity = .6;
-  const key = new DirectionalLight(0xfffdf8, 1.05); key.position.set(-.45, 1, 1.25); S.add(key, key.target); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 4; key.shadow.bias = -.002;
+  const pm = new PMREMGenerator(R); S.environment = pm.fromScene(envScene(), .008, .1, 60).texture; pm.dispose(); S.environmentIntensity = .62;
+  const key = new DirectionalLight(0xfffbf0, 1.05); key.position.set(-.45, 1, 1.25); S.add(key);
   const cam = new PerspectiveCamera(30, 1, 50, 6000), D = 1500;
 
   /* cotes : tout est construit pour une pochette de 1 de large, puis mis à l'échelle W */
@@ -165,7 +165,7 @@ export async function mountBadge(o) {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 2, y = p.getY(i) * 2 / SH; v.set(x * .17 + x * x * x * .16, y * .13 + y * y * y * .14, 1).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
     return g;
   }
-  const film = new Mesh(bulge(), new MeshPhysicalMaterial({ color: 0, roughness: 1, roughnessMap: rT, normalMap: nT, normalScale: new Vector2(.2, .2), ior: 1.8, alphaMap: tex(filmMask(SH, SLOT), false, aniso), blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor, transparent: true, depthWrite: false, envMapIntensity: 1.5 }));
+  const film = new Mesh(bulge(), new MeshPhysicalMaterial({ color: 0, roughness: 1, roughnessMap: rT, normalMap: nT, normalScale: new Vector2(.2, .2), ior: 1.5, alphaMap: tex(filmMask(SH, SLOT), false, aniso), blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor, transparent: true, depthWrite: false, envMapIntensity: .85 }));
   film.position.z = .02; film.renderOrder = 3; body.add(film);
   const film2 = film.clone(); film2.position.z = -.02; film2.rotation.y = Math.PI; body.add(film2);
 
@@ -196,8 +196,6 @@ export async function mountBadge(o) {
   }
   const bands = [strip(cloth), strip(cloth)], bandSh = strip(shade(tex(gc, false), .26)); bandSh.renderOrder = -2;
   const shA = new Mesh(new PlaneGeometry(1, 1), shade(tex(softRect(1.5, .2), false), .3)), shB = new Mesh(new PlaneGeometry(1, 1), shade(tex(softRect(1.5, .5), false), .34)); shA.renderOrder = shB.renderOrder = -2; root.add(shA, shB);
-
-  for (const m of [core, ring, gate, thumb, crimp, bands[0], bands[1]]) m.castShadow = true; for (const m of [front, core, weld, crimp, bands[0], bands[1]]) m.receiveShadow = true;
 
   /* ---- Mesures ---- */
   let W = 180, CORD = 104, G = 6000;
@@ -262,7 +260,6 @@ export async function mountBadge(o) {
   }
 
   /* ---- Rendu ---- */
-  let av = null;                                        // état de l'image précédente, pour le flou de mouvement
   let slow = 0;                                         // appareil lent : on baisse la définition
   let H0 = 0, cw = 1, ch = 1, tall = false, dlgOn = false, en3 = 0;
   const view = { x: 0, y: 0, s: 1 };                    // position du crochet dans le canevas et échelle
@@ -275,8 +272,8 @@ export async function mountBadge(o) {
       cw = Math.round(l + half); ch = Math.round(H0 + CORD * 1.12 + W * 2.75); view.x = l; view.y = H0; view.s = 1;
       canvas.style.cssText = 'position:absolute;left:' + (tag.offsetWidth / 2 - l) + 'px;top:' + -H0 + 'px';
     }
-    px = Math.min(devicePixelRatio || 1, 2, Math.sqrt((doux ? 1.8e6 : 3.6e6) / (cw * ch))); px = slow > 13 ? 1 : Math.max(px, dlgOn ? 1 : 1.5);
-    R.setPixelRatio(px); R.setSize(cw, ch, true); F.size(canvas.width, canvas.height); av = null; cam.aspect = cw / ch; cam.fov = 2 * Math.atan(ch / 2 / D) * 180 / Math.PI; cam.updateProjectionMatrix(); cam.position.set(0, 0, D);
+    px = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (cw * ch))); px = slow > 24 ? 1 : Math.max(px, dlgOn ? 1 : 1.5);
+    R.setPixelRatio(px); R.setSize(cw, ch, true); cam.aspect = cw / ch; cam.fov = 2 * Math.atan(ch / 2 / D) * 180 / Math.PI; cam.updateProjectionMatrix(); cam.position.set(0, 0, D);
   }
   const A = V(), B = V(), Tn = V(), Sd = V(), Nm = V(), cx = V(), curve = new CatmullRomCurve3(P, false, 'centripetal');
   function fill(m, k, sh) {
@@ -295,19 +292,7 @@ export async function mountBadge(o) {
     p.needsUpdate = n.needsUpdate = uv.needsUpdate = true;
   }
   const qa = new Quaternion(), up = V(0, 1, 0), ea = V();
-  const now_ = { P: P.map(() => V()), X: V(), Q: new Quaternion(), v: {} };
-  const copie = (d, x, q, v, p) => { d.X.copy(x); d.Q.copy(q); Object.assign(d.v, v); d.P.forEach((e, i) => e.copy(p[i])); };
-  function draw(n0) {
-    copie(now_, X, Q, view, P); const bouge = av && (av.X.distanceTo(X) + av.P[4].distanceTo(P[4])) * view.s + Math.abs(av.v.x - view.x) + Math.abs(av.v.y - view.y) > .25;
-    const n = n0 || (slow > 13 ? 1 : doux ? 2 : 4); R.shadowMap.needsUpdate = true;
-    F.frame(S, cam, n, k => {                            // obturateur à 180° : chaque sous-image est la vraie position du badge à cet instant
-      if (bouge) { const u = .5 + .5 * k; X.lerpVectors(av.X, now_.X, u); Q.slerpQuaternions(av.Q, now_.Q, u); for (let i = 0; i < N; i++) P[i].lerpVectors(av.P[i], now_.P[i], u); for (const c of ['x', 'y', 's']) view[c] = av.v[c] + (now_.v[c] - av.v[c]) * u; }
-      if (bouge || k === 1 / n) pose();
-    });
-    X.copy(now_.X); Q.copy(now_.Q); P.forEach((e, i) => e.copy(now_.P[i])); Object.assign(view, now_.v);
-    if (!av) av = { P: P.map(() => V()), X: V(), Q: new Quaternion(), v: {} }; copie(av, X, Q, view, P); syncButton();
-  }
-  function pose() {
+  function draw() {
     body.position.copy(X); body.quaternion.copy(Q);
     A.set(0, SLOT * W, 0).applyQuaternion(Q).add(X); clip.position.copy(A); B.copy(P[N - 1]).sub(A).normalize();
     ea.set(0, 1, 0).applyQuaternion(Q); qa.setFromUnitVectors(ea, B); clip.quaternion.copy(qa).multiply(Q);
@@ -320,7 +305,7 @@ export async function mountBadge(o) {
       }
     }
     root.scale.setScalar(view.s); root.position.set(view.x - cw / 2, ch / 2 - view.y, 0); cut.constant = root.position.y - 0;
-    const s = W * view.s * 1.5, c = key.shadow.camera; key.target.position.set(root.position.x + X.x * view.s, root.position.y + (X.y + W * .3) * view.s, 0); key.position.set(-.45, 1, 1.25).multiplyScalar(s * 2).add(key.target.position); if (c.right !== s) { c.left = c.bottom = -s; c.right = c.top = s; c.near = s; c.far = s * 6; c.updateProjectionMatrix(); key.shadow.normalBias = s * .006; }
+    R.render(S, cam); syncButton();
   }
   /* le vrai bouton (clavier, lecteur d'écran, clic) suit la carte dessinée */
   function syncButton() {
@@ -340,7 +325,7 @@ export async function mountBadge(o) {
   function step(now) {
     if (frozen) { raf = 0; return; }
     raf = 0; const el = now - last, dt = Math.min(.034, el / 1000 || .016); last = now;
-    if (el > 32 && slow < 14 && ++slow === 14) sizeCanvas();
+    if (el > 32 && slow < 25 && ++slow === 25) sizeCanvas();
     if (dlgOn) {
       const a = hookPx(), b = big();
       if (fly) { fly.t = Math.min(1, fly.t + dt / fly.d); const k = ease(fly.dir > 0 ? fly.t : 1 - fly.t), m = (p, q) => p + (q - p) * k, x0 = view.x; view.x = m(a.x, b.x); view.y = m(a.y, b.y); view.s = Math.exp(m(Math.log(a.s), Math.log(b.s)));
@@ -351,13 +336,13 @@ export async function mountBadge(o) {
     draw();
     calm = energy() < .012 && !grab.on && !fly && !(dlgOn && Math.abs(tilt.x) + Math.abs(tilt.y) > .01) ? calm + dt : 0;
     if (!dlgOn && tall && dropped && hooked && energy() < .5 && !grab.on) { tall = false; sizeCanvas(); draw(); }
-    if ((inView || dlgOn) && calm < .5) go(); else if (calm >= .5) draw(slow > 13 ? 4 : 12);   // au repos : une dernière image très échantillonnée
+    if ((inView || dlgOn) && calm < .5) go();
   }
   function go() { if (!raf && !still && !frozen) { last = performance.now(); raf = requestAnimationFrame(step); } }
   function settle() { place('rest'); for (let i = 0; i < 500; i++) sub(1 / 600); XV.set(0, 0, 0); OM.set(0, 0, 0); draw(); }
   const kick = (x, y, z) => { calm = 0; XV.x += x * W; OM.y += y; XV.z += (z || 0) * W; go(); };
 
-  tag.appendChild(canvas); canvas.badge = { sub, draw, prec: () => { av = null; }, place, energy, X, Q, view, size: () => [W, CORD, H0], drop: () => { tall = true; sizeCanvas(); place('drop'); draw(); }, freeze: v => { frozen = v; } }; measure(); settle();
+  tag.appendChild(canvas); canvas.badge = { sub, draw, place, energy, X, Q, view, size: () => [W, CORD, H0], drop: () => { tall = true; sizeCanvas(); place('drop'); draw(); }, freeze: v => { frozen = v; } }; measure(); settle();
   /* contrôle : on relit la zone blanche de la carte ; si elle sort noire, autre méthode, sinon badge classique */
   const seen = () => {
     draw(); const gl = R.getContext(), k = R.getPixelRatio(), n = 8, px = new Uint8Array(n * n * 4);
@@ -373,7 +358,7 @@ export async function mountBadge(o) {
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !dlgOn) inView = false; else if (dropped) { inView = true; go(); } }).observe(canvas);
   if (!still) setInterval(() => { if (inView && !dlgOn && !document.hidden && nudges < 3 && !raf) { nudges++; kick((Math.random() < .5 ? -1 : 1) * .5, (Math.random() - .5) * 2.4, .15); } }, 6500);
   addEventListener('resize', () => { const w = W; measure(); if (w !== W) settle(); else draw(); if (dropped || still) go(); });
-  hooks.lang(() => { dress().then(() => draw()); });
+  hooks.lang(() => { dress().then(draw); });
   hooks.scroll(dy => { if (inView && !dlgOn && dropped) { const d = clamp(dy, -90, 90); calm = 0; XV.x += d * W * .0035; XV.z += Math.abs(d) * W * .003; OM.y += d * .012; go(); } });
 
   /* ---- Souris : attraper, lancer, incliner ---- */

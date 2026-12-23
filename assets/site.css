@@ -608,12 +608,6 @@ html.night [data-room="mer"] .hang b{background:#e9edf1;color:#101c33}
   .panel::before,.panel::after{display:none}
 }
 
-/* Essai de rendu (classe aaa) : vignettage optique, reflet du titre dans le sol ciré du couloir, bouton de comparaison */
-.aaa .stage::after{height:auto;inset:0;background:linear-gradient(rgba(241,244,239,.8),rgba(241,244,239,.42) 3.4rem,rgba(241,244,239,0) 7.5rem),radial-gradient(ellipse 78% 82% at 50% 46%,rgba(8,14,10,0) 62%,rgba(8,14,10,.13) 86%,rgba(8,14,10,.3))}
-.aaa [data-room="couloir"] .t{-webkit-box-reflect:below -.33em linear-gradient(transparent 52%,rgba(0,0,0,.2))}
-.essai{position:fixed;z-index:60;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;gap:.2rem;padding:.25rem;border:0;border-radius:.5rem;background:rgba(16,28,51,.9);color:#fff;font:600 .85rem/1 Archivo,system-ui,sans-serif;cursor:pointer}
-.essai span{padding:.6rem .9rem;border-radius:.35rem;opacity:.75}
-.essai:not(.apres) span:first-child,.essai.apres span:last-child{background:#fff;color:#101c33;opacity:1}
-.essai:focus-visible{outline:3px solid #2450c0;outline-offset:2px}
-@media (max-width:720px){.essai{left:auto;right:.4rem;bottom:auto;top:44%;transform:none;flex-direction:column;font-size:.75rem}.essai span{padding:.5rem .6rem}}
-@media print{.essai{display:none}}
+/* Vignettage optique ; reflet du titre dans le sol ciré du couloir */
+.stage::after{height:auto;inset:0;background:linear-gradient(rgba(241,244,239,.8),rgba(241,244,239,.42) 3.4rem,rgba(241,244,239,0) 7.5rem),radial-gradient(ellipse 78% 82% at 50% 46%,rgba(8,14,10,0) 62%,rgba(8,14,10,.13) 86%,rgba(8,14,10,.3))}
+[data-room="couloir"] .t{-webkit-box-reflect:below -.33em linear-gradient(transparent 52%,rgba(0,0,0,.2))}
