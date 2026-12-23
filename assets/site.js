@@ -4,6 +4,15 @@
   var root = document.documentElement;
   var q = new URLSearchParams(location.search);
   var shot = q.get('screenshot') === '1';
+  /* Essai de rendu : ?rendu=0 remet les décors et la 3D du site en ligne */
+  var aaa = q.get('rendu') !== '0'; root.classList.toggle('aaa', aaa);
+  if (!aaa) document.querySelectorAll('source').forEach(function (s) { ['srcset', 'data-srcset'].forEach(function (a) { var v = s.getAttribute(a); if (v) s.setAttribute(a, v.replace(/assets\/rendu\//g, 'assets/rooms/')); }); });
+  (function () {
+    var b = document.getElementById('essai'); if (!b) return; if (shot || q.get('essai') === '0') { b.remove(); return; }
+    b.classList.toggle('apres', aaa); b.setAttribute('aria-label', aaa ? 'Voir le rendu actuel du site' : 'Voir le nouveau rendu');
+    b.addEventListener('click', function () { try { sessionStorage.setItem('yg-y', scrollY); } catch (e) {} q.set('rendu', aaa ? '0' : '1'); location.search = q.toString(); });
+    try { var y = sessionStorage.getItem('yg-y'); if (y !== null) { sessionStorage.removeItem('yg-y'); addEventListener('load', function () { scrollTo({ top: +y, behavior: 'instant' }); }); } } catch (e) {}
+  })();
   var reduced = q.get('motion') === 'off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   /* Le soir, le plateau de box est éteint : il ne reste qu'une lampe (?night=1 ou 0 pour forcer) */
   var nq = q.get('night'), hr = new Date().getHours();
@@ -57,7 +66,7 @@
   var vh = innerHeight, mx = 0, my = 0, mxT = 0, myT = 0, raf = 0, lastY = window.scrollY || 0, onScrollDelta = null;
 
   /* Images demandées par le script : en AVIF quand le navigateur le lit, sinon en WebP */
-  var avif = false, pic = function (u) { return avif ? u.replace('.webp', '.avif') : u; };
+  var avif = false, pic = function (u) { return avif ? (aaa && !/lampe/.test(u) ? u.replace('/rooms/', '/rendu/') : u).replace('.webp', '.avif') : u; };
   (function () { var t = new Image(); t.onload = function () { avif = t.width === 2; }; t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKG1kYXQSAAoIGAA2iAhoNCAyEhxHh4Xd0000wsAAAJA1jhblIg=='; })();
 
   function load(r) {
@@ -138,8 +147,8 @@
     var room = host.closest('.room'), io = new IntersectionObserver(function (es) {
       if (!es[0].isIntersecting) return; io.disconnect();
       var u = function (p) { return new URL('assets/' + p, document.baseURI).href; };
-      import(u('statuette.js?v=2')).then(function (m) {
-        return m.mountStatuette({ host: host, room: room, model: u('statuette.bin?v=3'), face: u('statuette-visage.webp?v=1'), still: reduced || shot });
+      import(u(aaa ? 'statuette.js?v=3' : 'avant/statuette.js')).then(function (m) {
+        return m.mountStatuette({ host: host, room: room, model: u('statuette.bin?v=3'), face: u('statuette-visage.webp?v=1'), env: u('rendu/env-vitrine.webp'), still: reduced || shot });
       }).then(function () { host.classList.add('on3d'); }).catch(function () {});
     }, { rootMargin: '900px 0px' });
     io.observe(room);
@@ -156,8 +165,8 @@
         gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return false;
         var sh = function (t, src) { var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, p = gl.createProgram();
         gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'));
-        gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;uniform float d;void main(){float x=u.x+d,y=clamp(u.y,.003,.997)*.5;float a=smoothstep(.03,.97,texture2D(t,vec2(x,y+.5)).g)*step(x,1.);vec3 c=texture2D(t,vec2(x,y)).rgb;gl_FragColor=vec4(min(c,vec3(a)),a);}'));
-        gl.linkProgram(p); gl.useProgram(p); uD = gl.getUniformLocation(p, 'd'); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;uniform float d,q;vec3 tn(vec3 x){vec3 y=x+(x*x*(3.-2.*x)-x)*.34;vec3 W=vec3(.2126,.7152,.0722);float l=dot(y,W);y=l+(y-l)*1.02;float k=(1.-l)*(1.-l)*l;return clamp(y+k*vec3(-.05,0.,.045)+l*l*(1.-l)*vec3(.03,.012,-.012),0.,1.);}void main(){float x=u.x+d,y=clamp(u.y,.003,.997)*.5;float a=smoothstep(.03,.97,texture2D(t,vec2(x,y+.5)).g)*step(x,1.);vec3 c=min(texture2D(t,vec2(x,y)).rgb,vec3(a));if(q>.5&&a>.01)c=tn(c/a)*a;gl_FragColor=vec4(c,a);}'));
+        gl.linkProgram(p); gl.useProgram(p); uD = gl.getUniformLocation(p, 'd'); gl.uniform1f(gl.getUniformLocation(p, 'q'), aaa ? 1 : 0); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
         v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
@@ -312,9 +321,9 @@
     function fallback() { if (state) return; state = 2; tag.classList.remove('d3'); classic(); }
     function load() {
       setTimeout(fallback, 12000);
-      import(new URL('assets/badge3d.js?v=4', document.baseURI).href).then(function (m) {
+      import(new URL(aaa ? 'assets/badge3d.js?v=5' : 'assets/avant/badge3d.js', document.baseURI).href).then(function (m) {
         if (state) return;
-        return m.mountBadge({ tag: tag, card: card, dlg: dlg, stage: document.getElementById('tag-stage'), photo: 'assets/portrait-badge-cravate.webp', still: reduced || shot, fail: +q.get('badgefail') || 0,
+        return m.mountBadge({ tag: tag, card: card, dlg: dlg, stage: document.getElementById('tag-stage'), photo: 'assets/portrait-badge-cravate.webp', env: 'assets/rendu/env-plateau.webp', still: reduced || shot, fail: +q.get('badgefail') || 0,
           en: function () { return root.getAttribute('data-lang') === 'en'; },
           hooks: { lang: function (f) { langHooks.push(f); }, scroll: function (f) { onScrollDelta = f; } } });
       }).then(function (api) {
